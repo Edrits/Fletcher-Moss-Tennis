@@ -236,7 +236,7 @@
             transition: background .2s;
         }
         .mnav-grid a:hover { background: rgba(255,255,255,.1); }
-        .mnav-grid .mnav-home { grid-column: 1 / -1; }
+        .mnav-grid .mnav-home, .mnav-grid .mnav-wide { grid-column: 1 / -1; }
         .mobile-nav [aria-current="page"] { background: rgba(255,255,255,.13); box-shadow: inset 0 0 0 1px rgba(231,183,104,.35); }
         .mobile-nav .beta-chip {
             display: inline-block; vertical-align: 2px; margin-left: 6px;
@@ -355,8 +355,8 @@
         /* ── Join form ── */
         .join-box { margin-top: 18px; }
         .field-label {
-            display: block; font-size: 11px; font-weight: 700; letter-spacing: 1px;
-            text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px;
+            display: block; font-size: var(--text-sm); font-weight: 600;
+            color: var(--text-heading); margin-bottom: 6px;
         }
         .text-input {
             width: 100%; padding: 13px 14px;
@@ -585,7 +585,7 @@
                     <a href="index.html" style="text-decoration: none; color: inherit;">
                         <h1>Fletcher Moss Social Tennis Club</h1>
                     </a>
-                    <p>Session Sign-Up <span class="beta-chip">Beta</span></p>
+                    <p>Session sign-up <span class="beta-chip">Beta</span></p>
                 </div>
             </div>
             <nav class="nav-links" aria-label="Main">
@@ -626,9 +626,8 @@
                 <a href="index.html#about" onclick="closeMobileNav()">About</a>
                 <a href="index.html#sessions" onclick="closeMobileNav()">Sessions</a>
                 <a href="index.html#noticeboard" onclick="closeMobileNav()">Noticeboard</a>
-                <a href="index.html#weather" onclick="closeMobileNav()">Weather</a>
                 <a href="index.html#join" onclick="closeMobileNav()">Join</a>
-                <a href="index.html#location" onclick="closeMobileNav()">Location</a>
+                <a href="index.html#location" class="mnav-wide" onclick="closeMobileNav()">Location</a>
             </div>
         </nav>
     </header>
@@ -637,8 +636,7 @@
     <div class="main-container">
 
         <div class="section-heading">
-            <span class="kicker">Session tool</span>
-            <h2>Session Sign-Up <span class="beta-chip">Beta</span></h2>
+            <h2>Session sign-up</h2>
             <p class="lede">Book your place for the next session.</p>
         </div>
 

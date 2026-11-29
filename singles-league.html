@@ -232,7 +232,7 @@
             transition: background .2s;
         }
         .mnav-grid a:hover { background: rgba(255,255,255,.1); }
-        .mnav-grid .mnav-home { grid-column: 1 / -1; }
+        .mnav-grid .mnav-home, .mnav-grid .mnav-wide { grid-column: 1 / -1; }
         .mobile-nav [aria-current="page"] { background: rgba(255,255,255,.13); box-shadow: inset 0 0 0 1px rgba(231,183,104,.35); }
         .mobile-nav .beta-chip {
             display: inline-block; vertical-align: 2px; margin-left: 6px;
@@ -714,9 +714,8 @@
                 <a href="index.html#about" onclick="closeMobileNav()">About</a>
                 <a href="index.html#sessions" onclick="closeMobileNav()">Sessions</a>
                 <a href="index.html#noticeboard" onclick="closeMobileNav()">Noticeboard</a>
-                <a href="index.html#weather" onclick="closeMobileNav()">Weather</a>
                 <a href="index.html#join" onclick="closeMobileNav()">Join</a>
-                <a href="index.html#location" onclick="closeMobileNav()">Location</a>
+                <a href="index.html#location" class="mnav-wide" onclick="closeMobileNav()">Location</a>
             </div>
         </nav>
     </header>
