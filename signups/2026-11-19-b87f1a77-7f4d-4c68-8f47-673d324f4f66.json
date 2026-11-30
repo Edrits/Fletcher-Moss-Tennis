@@ -1,0 +1,73 @@
+{
+  "date": "2026-11-19",
+  "label": "Thursday 6:00 to 8:00 PM",
+  "capacity": {
+    "main": 8,
+    "subs": 2,
+    "waitlist": 10
+  },
+  "archiveId": "b87f1a77-7f4d-4c68-8f47-673d324f4f66",
+  "archivedAt": "2026-11-30T19:27:06.198Z",
+  "players": [
+    {
+      "position": 1,
+      "name": "Ed",
+      "at": "2026-11-18T08:53:31.681Z"
+    },
+    {
+      "position": 2,
+      "name": "Art",
+      "at": "2026-11-18T09:08:38.150Z"
+    },
+    {
+      "position": 3,
+      "name": "Luke B.",
+      "at": "2026-11-18T18:30:02.283Z"
+    },
+    {
+      "position": 4,
+      "name": "Owen M.",
+      "at": "2026-11-18T18:30:21.638Z"
+    },
+    {
+      "position": 5,
+      "name": "Nehal",
+      "at": "2026-11-18T18:55:14.540Z"
+    },
+    {
+      "position": 6,
+      "name": "Sasha",
+      "at": "2026-11-18T19:07:27.369Z"
+    },
+    {
+      "position": 7,
+      "name": "Josh",
+      "at": "2026-11-18T19:21:04.727Z"
+    },
+    {
+      "position": 8,
+      "name": "Tom",
+      "at": "2026-11-18T19:21:50.235Z"
+    },
+    {
+      "position": 9,
+      "name": "Will M.",
+      "at": "2026-11-18T20:11:22.813Z"
+    },
+    {
+      "position": 10,
+      "name": "Will H.",
+      "at": "2026-11-18T20:12:40.817Z"
+    },
+    {
+      "position": 11,
+      "name": "Ting",
+      "at": "2026-11-18T21:04:47.548Z"
+    },
+    {
+      "position": 12,
+      "name": "Louis W.",
+      "at": "2026-11-18T22:04:17.292Z"
+    }
+  ]
+}
