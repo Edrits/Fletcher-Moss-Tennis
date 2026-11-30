@@ -12,7 +12,7 @@ process.env.GIT_TOKEN = 'test-only';
 process.env.KV_REST_API_URL = 'https://redis.invalid';
 process.env.KV_REST_API_TOKEN = 'test-only';
 // Loaded after the environment is set: it pulls in the Redis client, which reads it on import.
-const { planSignupSync } = await import('../api/_lib/pairings-sync.js');
+const { planSignupSync, signupPairs } = await import('../api/_lib/pairings-sync.js');
 
 const html = await readFile(new URL('../pairings.html', import.meta.url), 'utf8');
 // The page loads the shared admin sign-in before its own script, so the sandbox does too.
@@ -264,4 +264,127 @@ test('nothing changes when the board already matches, or when the sign-up is for
   const other = await signedUpBoard(signupWith(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'P01', 'P02'], []));
   assert.equal(other.saved, null);
   assert.match(other.plan.message, /different session/);
+});
+
+// ── A board that follows the sign-up keeps guests and renamed players ──
+// signupNames pairs each sign-up name with the name on the board. Before it existed,
+// anyone on the board but not on the sign-up was taken for a dropout, so a guest typed in
+// by hand, or a player renamed on the board, lost their games to a sub on the next view.
+async function followedBoard(extra = []) {
+  const p = page();
+  const roster = [...names(14).map((name, i) => ({ name, sub: i >= 12 })), ...extra.map(name => ({ name, sub: false }))];
+  p.run(`players = ${JSON.stringify(roster)}; numCourts = 3; numGames = 4;`);
+  await p.run('generate()');
+  const board = p.writes.at(-1);
+  const signed = [...names(12).map(name => ({ name, sub: false })), { name: 'P13', sub: true }, { name: 'P14', sub: true }];
+  return { p, board: { ...board, signupNames: signupPairs(board.players, signed) }, signed };
+}
+
+test('a guest added by hand is not taken for a dropout', async () => {
+  const { board, signed } = await followedBoard(['Guest']);
+  assert.equal(board.signupNames.length, 14);
+  assert.equal(planSignupSync(board, signed, 0).status, 'unchanged');
+  // Without the pairs, this is the old behaviour: the guest is swapped out for a sub.
+  const { signupNames, ...old } = board;
+  assert.deepEqual(planSignupSync(old, signed, 0).leaving, ['Guest']);
+
+  // A real dropout is still handled, and the guest keeps every place.
+  const after = signed.filter(x => x.name !== 'P12').map(x => (x.name === 'P13' ? { ...x, sub: false } : x)).concat({ name: 'New X', sub: true });
+  const plan = planSignupSync(board, after, 0);
+  assert.equal(plan.status, 'apply');
+  assert.deepEqual(plan.leaving, ['P12']);
+  assert.equal(slotsOf(plan.board.generatedGames, 'Guest'), slotsOf(board.generatedGames, 'Guest'));
+  assert.equal(slotsOf(plan.board.generatedGames, 'P13'), slotsOf(board.generatedGames, 'P12'));
+  assert.ok(plan.board.signupNames.some(([s, b]) => s === 'New X' && b === 'New X'));
+  assert.ok(!plan.board.signupNames.some(([s]) => s === 'P12'));
+  assert.equal(planSignupSync(plan.board, after, 0).status, 'unchanged');
+});
+
+test('a renamed player stays, and is still replaced if they leave the sign-up', async () => {
+  const { p, board, signed } = await followedBoard();
+  p.ctx.prompt = () => 'Jonny';
+  await p.run(`renamePlayerOnFly('P03')`);
+  const save = p.writes.at(-1);
+  assert.deepEqual(save.renamed, { from: 'P03', to: 'Jonny' });
+  const renamed = { ...save, signupNames: signupPairs(save.players, signed, board.signupNames, save.renamed) };
+  assert.ok(renamed.signupNames.some(([s, b]) => s === 'P03' && b === 'Jonny'));
+  assert.equal(planSignupSync(renamed, signed, 0).status, 'unchanged');
+
+  // P03 cancels on the sign-up: the first sub takes the places Jonny had.
+  const after = signed.filter(x => x.name !== 'P03').map(x => (x.name === 'P13' ? { ...x, sub: false } : x));
+  const plan = planSignupSync(renamed, after, 0);
+  assert.equal(plan.status, 'apply');
+  assert.deepEqual(plan.leaving, ['Jonny']);
+  assert.equal(slotsOf(plan.board.generatedGames, 'P13'), slotsOf(renamed.generatedGames, 'Jonny'));
+});
+
+test('someone taken off the board by hand is not treated as newly signed up', async () => {
+  const { board, signed } = await followedBoard();
+  // The organiser redrew without P14, who is still on the sign-up.
+  const pairs = signupPairs(board.players.filter(x => x.name !== 'P14'), signed, board.signupNames);
+  assert.ok(pairs.some(([s]) => s === 'P14'));
+});
+
+test('server: a save made from an out-of-date board is refused, not written over the newer one', async () => {
+  const redis = new Map();
+  let file = null, puts = 0;
+  globalThis.fetch = async (url, options = {}) => {
+    if (url === process.env.KV_REST_API_URL) {
+      const [cmd, key] = JSON.parse(options.body);
+      if (cmd === 'SET' && !redis.has(key)) redis.set(key, 0);
+      if (cmd === 'INCR') redis.set(key, (redis.get(key) || 0) + 1);
+      if (cmd === 'DECR') redis.set(key, (redis.get(key) || 0) - 1);
+      return { ok: true, json: async () => ({ result: redis.get(key) ?? null }) };
+    }
+    if (options.method === 'PUT') { file = JSON.parse(options.body).content; puts++; return { ok: true, status: 200, json: async () => ({}) }; }
+    return file ? { ok: true, status: 200, json: async () => ({ sha: 'x', content: file }) } : { ok: false, status: 404, json: async () => ({}) };
+  };
+  const { default: pairings } = await import('../api/pairings.js');
+  const post = async body => {
+    let status, data;
+    const res = { setHeader() {}, status(c) { status = c; return this; }, json(d) { data = d; return this; }, end() { return this; } };
+    await pairings({ method: 'POST', headers: { 'x-forwarded-for': '2.2.2.2' }, body: { password: 'test-only', ...body } }, res);
+    return { status, data };
+  };
+  const board = { numCourts: 1, numGames: 1, activeGame: 0, players: ['A', 'B', 'C', 'D'].map(name => ({ name })),
+    generatedGames: [{ game: 1, sitters: [], courts: [[['A', 'B'], ['C', 'D']]] }] };
+  const first = await post(board);
+  assert.equal(first.status, 200, JSON.stringify(first.data));
+  const stamp = first.data.data.updated;
+
+  // Another save lands (a sync, or a second organiser), so the stamp moves on.
+  await new Promise(r => setTimeout(r, 5));
+  const second = await post({ ...board, base: stamp });
+  assert.equal(second.status, 200);
+  assert.notEqual(second.data.data.updated, stamp);
+
+  const stale = await post({ ...board, base: stamp });
+  assert.equal(stale.status, 409);
+  assert.match(stale.data.error, /changed since you opened it/);
+  assert.equal(puts, 2);
+  // A save that names no board (an older copy of the page) is still accepted.
+  assert.equal((await post(board)).status, 200);
+});
+
+test('the page sends the stamp of the board it loaded, and reloads when the save is refused', async () => {
+  const p = page({ allowAlerts: true });
+  p.run(`players = ${JSON.stringify(names(8).map(name => ({ name, sub: false })))}; numCourts = 2; numGames = 2;`);
+  await p.run('generate()');
+  assert.ok(!('base' in p.writes.at(-1)), 'generating replaces the board, so it names no base');
+  p.run(`boardUpdated = '2026-10-01T10:00:00.000Z'`);
+  p.ctx.prompt = () => 'Zed';
+  let gets = 0;
+  p.ctx.fetch = async (url, o = {}) => {
+    if (o.method === 'POST') { p.writes.push(JSON.parse(o.body)); return { ok: false, status: 409, json: async () => ({ error: 'The board has changed since you opened it.' }) }; }
+    gets++;
+    return { ok: true, json: async () => ({ players: names(8).map(name => ({ name, sub: false })), numCourts: 2, numGames: 2,
+      generatedGames: p.run('JSON.parse(JSON.stringify(generatedGames))'), updated: '2026-10-01T11:00:00.000Z' }) };
+  };
+  await p.run(`renamePlayerOnFly('P01')`);
+  assert.equal(p.writes.at(-1).base, '2026-10-01T10:00:00.000Z');
+  assert.match(p.messages.at(-1), /changed since you opened it/);
+  await new Promise(r => setTimeout(r, 20));
+  assert.equal(gets, 1);
+  assert.equal(p.run('boardUpdated'), '2026-10-01T11:00:00.000Z');
+  assert.ok(p.run(`players.some(x => x.name === 'P01')`), 'the rename was rolled back');
 });

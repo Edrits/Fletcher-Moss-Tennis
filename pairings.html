@@ -927,14 +927,26 @@
         }
 
         // Persist the current session to the backend so every visitor (and future edits) share one source of truth
-        async function saveSession(payload) {
+        // Every save sends the whole board, so it also says which saved board it was made
+        // from (`base`). The server refuses it if the board has moved on since, for example
+        // because a dropout was handled from the sign-up, rather than quietly undoing that.
+        // `fresh` is for a deliberate replacement: generating from the list, or a reset.
+        async function saveSession(payload, { fresh = false } = {}) {
             if (!boardLoaded) { alert('Load the saved board before making changes.'); return false; }
             const invalid = rosterError(payload.players);
             if (invalid) { alert(invalid); return false; }
             try {
                 saving = true;
-                const { ok, status, data } = await FMSTAdmin.post('/api/pairings', { signupSession: boardSession, ...payload });
+                const { ok, status, data } = await FMSTAdmin.post('/api/pairings',
+                    { signupSession: boardSession, ...(fresh || !boardUpdated ? {} : { base: boardUpdated }), ...payload });
                 if (status === 0 || status === 401 || status === 429) return false;
+                if (status === 409) {
+                    alert(data.error || 'The board has changed since you opened it. Please make the change again.');
+                    // After the caller has put its own copy back, show the saved board.
+                    setTimeout(reloadBoard, 0);
+                    return false;
+                }
+                if (ok && data.data) boardUpdated = data.data.updated || null;
                 if (!ok) {
                     alert('Failed to save: ' + (data.error || 'Unknown error'));
                     return false;
@@ -1018,7 +1030,7 @@
             btn.disabled = true;
             btn.textContent = 'Saving…';
 
-            const ok = await saveSession({ players, numCourts, numGames, generatedGames: newGames, activeGame: 0, signupSession: setupSession });
+            const ok = await saveSession({ players, numCourts, numGames, generatedGames: newGames, activeGame: 0, signupSession: setupSession }, { fresh: true });
 
             btn.disabled = false;
             btn.textContent = 'Generate Pairings →';
@@ -1136,7 +1148,9 @@
             // 3. Re-render display immediately, then persist — roll back locally if the save fails
             renderGameScreen();
 
-            const ok = await saveSession({ players, numCourts, numGames, generatedGames, activeGame });
+            // `renamed` tells the server this is the same person under a new name, so a
+            // board that follows the sign-up does not take them for a stranger.
+            const ok = await saveSession({ players, numCourts, numGames, generatedGames, activeGame, renamed: { from: oldName, to: cleanNewName } });
             if (!ok) {
                 players = prevPlayers;
                 generatedGames = prevGames;
@@ -1238,7 +1252,7 @@
             document.getElementById('gs-title').textContent = `Fresh board · ${numCourts} Courts`;
             renderGameScreen();
 
-            const ok = await saveSession({ players, numCourts, numGames, generatedGames, activeGame, signupSession: null });
+            const ok = await saveSession({ players, numCourts, numGames, generatedGames, activeGame, signupSession: null }, { fresh: true });
             if (!ok) {
                 players = prevPlayers;
                 generatedGames = prevGames;
@@ -1521,6 +1535,17 @@
         let boardSession = null;   // which sign-up session this board follows, if any
         let setupSession = null;   // the session the setup list was filled from
         let autoNote = null;       // { text, at } left by an automatic update
+        let boardUpdated = null;   // the `updated` stamp of the saved board this page is showing
+
+        // Fetch the saved board again, after a save was refused because it had moved on.
+        async function reloadBoard() {
+            try {
+                const res = await fetch('/api/pairings');
+                if (res.ok) showBoard(await res.json());
+            } catch (err) {
+                console.error('Could not reload the board:', err);
+            }
+        }
 
         // Admin requests go through the shared sign-in (admin-unlock.js), which asks for the
         // password if needed and explains a rejected one itself.
@@ -1544,6 +1569,7 @@
             generatedGames = Array.isArray(data.generatedGames) ? data.generatedGames : generatedGames;
             if (activeGame >= generatedGames.length) activeGame = 0;
             boardSession = data.signupSession || null;
+            boardUpdated = data.updated || null;
             autoNote = data.autoNote || null;
             syncOptionButtons();
             document.getElementById('gs-title').textContent = boardTitle();
@@ -1931,6 +1957,7 @@
                 generatedGames = Array.isArray(data.generatedGames) ? data.generatedGames : [];
                 activeGame = data.activeGame || 0;
                 boardSession = data.signupSession || null;
+                boardUpdated = data.updated || null;
                 autoNote = data.autoNote || null;
                 const invalid = rosterError(players);
                 document.getElementById('roster-warning').textContent = invalid ? invalid + ' Unlock and correct the setup list, then generate again.' : '';

@@ -23,6 +23,34 @@ const key = name => String(name).trim().toLowerCase();
 const presentNow = players => players.filter(p => p.name.trim() && p.left == null);
 const organiser = message => ({ status: 'organiser', message, summary: [], note: [], leaving: [], map: [], unplaced: [] });
 
+// board.signupNames records who on the board came from the sign-up, as
+// [[sign-up name, name on the board], ...]. Without it the only test for "dropped out" was
+// "on the board but not on the sign-up", which is also true of a guest the organiser typed
+// in and of anyone renamed on the board, so both were swapped out for a sub the next time
+// the board was opened. A pair is kept when its player is taken off the board by hand, so
+// that person is not then treated as newly signed up.
+const isPair = x => Array.isArray(x) && x.length === 2 && x.every(n => typeof n === 'string' && n.trim() && n.length <= 60);
+const pairsOf = board => (board && Array.isArray(board.signupNames) ? board.signupNames.filter(isPair) : null);
+
+// The pairs for a board the organiser has just saved. previous: the pairs already stored for
+// this sign-up session. signed: the live sign-up, used to pair up anyone on both lists who
+// is not paired yet. renamed: { from, to } when this save renames a player on the board.
+export function signupPairs(players, signed = [], previous = [], renamed = null) {
+  const here = presentNow(players || []);
+  const pairs = (previous || []).filter(isPair)
+    .map(([s, b]) => [s, renamed && key(b) === key(renamed.from) ? String(renamed.to).trim() : b]);
+  const haveSignup = new Set(pairs.map(([s]) => key(s)));
+  const haveBoard = new Set(pairs.map(([, b]) => key(b)));
+  for (const entry of signed || []) {
+    const name = String(entry.name).trim();
+    const on = here.find(p => key(p.name) === key(name));
+    if (!name || !on || haveSignup.has(key(name)) || haveBoard.has(key(on.name))) continue;
+    pairs.push([name, on.name.trim()]);
+    haveSignup.add(key(name)); haveBoard.add(key(on.name));
+  }
+  return pairs;
+}
+
 // board: the saved pairings. signed: the sign-up's main players then subs, as [{ name }].
 // from: the first game to change (earlier games are kept exactly).
 // Returns { status: 'unchanged' | 'apply' | 'organiser', message, summary, note, map, unplaced, board }.
@@ -37,8 +65,14 @@ export function planSignupSync(board, signed, from = 0) {
   const onSignup = new Set(names.map(key));
   const here = presentNow(players);
   const onBoard = new Set(here.map(p => key(p.name)));
-  const leavers = here.filter(p => !onSignup.has(key(p.name)));
-  const joiners = names.filter(n => !onBoard.has(key(n)));
+  // With pairs, only someone who came from the sign-up can have dropped out of it, and a
+  // sign-up name already paired is not new. A board saved before pairs existed falls back
+  // to matching by name.
+  const pairs = pairsOf(board);
+  const paired = new Set((pairs || []).map(([s]) => key(s)));
+  const leftSignup = new Set((pairs || []).filter(([s]) => !onSignup.has(key(s))).map(([, b]) => key(b)));
+  const leavers = here.filter(p => (pairs ? leftSignup.has(key(p.name)) : !onSignup.has(key(p.name))));
+  const joiners = names.filter(n => !onBoard.has(key(n)) && !paired.has(key(n)));
   if (!leavers.length && !joiners.length) {
     return { ...organiser('The board already matches the sign-up. Nobody has dropped out or joined.'), status: 'unchanged' };
   }
@@ -125,7 +159,12 @@ export function planSignupSync(board, signed, from = 0) {
   }
   roster.push(...players.filter(p => p.name.trim() && p.left != null));
 
-  const next = { ...board, players: roster, generatedGames: nextGames };
+  // Pairs for the updated board: drop whoever has left the sign-up, add whoever was given a
+  // place. A board that had none starts with everyone who is on both lists.
+  const kept = (pairs || here.filter(p => onSignup.has(key(p.name))).map(p => [names.find(n => key(n) === key(p.name)), p.name]))
+    .filter(([s]) => onSignup.has(key(s)));
+  const placed = joiners.filter(n => targets.has(n)).map(n => [n, n]);
+  const next = { ...board, players: roster, generatedGames: nextGames, signupNames: [...kept, ...placed] };
   const invalid = validatePairings(next);
   if (invalid) return organiser(`The board could not be updated from the sign-up: ${invalid}`);
   return {
