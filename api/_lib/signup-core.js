@@ -196,11 +196,12 @@ export const SIGNUP_URL = 'https://www.fletchermoss-socialtennisclub.co.uk/signu
 // on a phone without expanding it.
 //
 // It deliberately states NO opening time. The club opens sign-up when it suits, sometimes
-// earlier or later than planned, so a message promising "opens at 7:00 PM tonight" was
-// wrong as often as it was right and set an expectation the club did not want to keep. The
-// message just points people at the page with the code; the page itself is the source of
-// truth for whether it is open yet. The session label is kept because that is when the
-// game is played, which is fixed, not when sign-up opens.
+// earlier or later than planned, and a correction to `opensAt` after this message has
+// already been sent cannot reach a message already sitting in the group's history, so a
+// promised time was as often stale as it was right. The message just points people at the
+// page with the code; the page's own countdown is the one place the time can never go out
+// of date, because it re-reads `opensAt` on every load. The session label is kept because
+// that is when the game is played, which is fixed, not when sign-up opens.
 export function shareMessage({ label, pin, url = SIGNUP_URL } = {}) {
   const session = label || 'the next session';
   const lines = [`Sign-up for ${session}.`, '', url];

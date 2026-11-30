@@ -256,10 +256,6 @@
         }
 
         .section-heading { margin-bottom: 24px; text-align: center; }
-        .section-heading .kicker {
-            display: block; text-transform: uppercase; letter-spacing: var(--tracking-wider);
-            font-size: var(--text-xs); font-weight: 700; color: var(--green-600); margin-bottom: 8px;
-        }
         .section-heading h2 { font-size: var(--text-2xl); line-height: var(--leading-tight); }
 
         /* ── Cards ── */
@@ -322,7 +318,7 @@
 
         .options-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
         .option-group { flex: 1; min-width: 150px; }
-        .option-group label { display: block; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
+        .option-group label { display: block; font-size: var(--text-sm); font-weight: 600; color: var(--text-heading); margin-bottom: 6px; }
         .btn-group { display: flex; gap: 4px; }
 
         .btn-opt {
@@ -368,7 +364,7 @@
         .sitting-banner { border-radius: var(--radius-md); padding: 12px 16px; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
         .sitting-banner.has-sitters { background: var(--color-sub-bg); border: 1px solid var(--gold-300); }
         .sitting-banner.all-play { background: var(--green-50); border: 1px solid var(--green-300); }
-        .sitting-banner .s-label { font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+        .sitting-banner .s-label { font-size: var(--text-xs); font-weight: 700; }
         .has-sitters .s-label { color: var(--color-sub); }
         .all-play .s-label { color: var(--green-700); }
         .sitting-pill { background: var(--paper-0); border: 1px solid var(--gold-300); color: var(--color-sub); border-radius: 999px; padding: 4px 14px; font-size: 13px; font-weight: 600; }
@@ -376,7 +372,7 @@
         .court-card { background: var(--paper-0); border: none; border-radius: var(--radius-lg); margin-bottom: 16px; overflow: hidden; box-shadow: var(--shadow-md); }
         .court-hdr { padding: 10px 16px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border-subtle); }
         .c-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
-        .c-lbl { font-size: 11px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; }
+        .c-lbl { font-size: var(--text-sm); font-weight: 700; }
         .pp { border-radius: 7px; padding: 8px; font-weight: 600; font-size: 13px; text-align: center; }
         .pp.a { background: var(--green-50); border: 1px solid var(--green-300); color: var(--green-700); }
 
@@ -399,7 +395,7 @@
            four players in "one up, one back" positions. Team A's baseline player is top
            left with their partner at the net below; Team B mirrors it across the net. Each
            name sits in a positioned .spot so the dragged copy of a name is unaffected. */
-        .court-teams { margin-left: auto; font-size: 10px; font-weight: 600; letter-spacing: 1.6px; text-transform: uppercase; color: var(--text-muted); }
+        .court-teams { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--text-muted); }
         .court { padding: 0 12px 12px; }
         .court-surface { border-radius: var(--radius-md); background: linear-gradient(160deg, var(--green-100), #d3e8cf); padding: 10px 12px; }
         .court-inner { position: relative; width: 100%; max-width: 520px; margin: 0 auto; aspect-ratio: 2.02 / 1; }
@@ -420,7 +416,7 @@
         }
         .court .pp.ball { background: rgba(255,255,255,.55); border: 1px dashed var(--green-400); color: var(--ink-300); box-shadow: none; }
 
-        .tally-title { font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px; }
+        .tally-title { font-size: var(--text-xs); font-weight: 700; color: var(--text-muted); margin-bottom: 10px; }
         .tally-grid { display: flex; flex-wrap: wrap; gap: 6px; }
         .tp { background: var(--paper-50); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 6px 12px; font-size: 12px; display: flex; gap: 5px; align-items: center; }
         .tp.out { opacity: .38; }
@@ -446,7 +442,7 @@
         .cp-chip.new { background: var(--green-50); border-color: var(--green-500); color: var(--green-800); }
         .cp-chip.leaving { background: var(--paper-0); border-style: dashed; color: var(--text-muted); }
         .cp-chip.leaving .cp-name { text-decoration: line-through; }
-        .cp-tag { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-left: 4px; }
+        .cp-tag { font-size: 11px; font-weight: 700; margin-left: 4px; }
         .cp-chip button {
             border: none; background: transparent; color: inherit; font: inherit; font-size: 16px;
             width: 32px; height: 32px; border-radius: 6px; cursor: pointer; line-height: 1;
@@ -1642,7 +1638,7 @@
             if (realSitters.length) {
                 document.getElementById('sitting-banner').innerHTML =
                     `<div class="sitting-banner has-sitters">
-                        <span class="s-label">Sitting Out</span>
+                        <span class="s-label">Sitting out</span>
                         ${g.sitters.map((p,si)=>isBall(p)?'':`<span class="sitting-pill" data-loc="sit-${si}" onclick="renamePlayerOnFly('${escapeArg(p)}')" title="Drag to swap, or click to rename">${escapeHtml(p)}</span>`).join('')}
                      </div>`;
             } else {
