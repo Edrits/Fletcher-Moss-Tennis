@@ -6,12 +6,38 @@ Status values: `open`, `planned`, `done`, `parked`. A `parked` item carries its 
 
 | ID | Opened | Severity | Status | Title | Last seen | Report |
 |---|---|---|---|---|---|---|
-| FM-016 | 2026-08-11 | low | open | Sign-up UI polish: stuck button label, discarded error messages, unreachable `closed` branch | 2026-08-11 | [sweep](2026-08-11-sweep.md) |
+| FM-042 | 2026-11-30 | low | open | Thirteen test entries in the public sign-up history for 12 August | 2026-11-30 | [sweep](2026-11-30-sweep.md) |
+| FM-041 | 2026-11-30 | low | open | Join button clipped at 320px on the homepage | 2026-11-30 | [sweep](2026-11-30-sweep.md) |
+| FM-040 | 2026-11-30 | low | open | SEO housekeeping: shared h1, no share tags on tool pages, stale sitemap dates, JSON-LD gaps | 2026-11-30 | [sweep](2026-11-30-sweep.md) |
+| FM-039 | 2026-11-30 | low | open | Server errors pass GitHub and Redis error text to anonymous callers | 2026-11-30 | [sweep](2026-11-30-sweep.md) |
+| FM-038 | 2026-11-30 | low | open | Internal files deployed: `CLAUDE.md`, `.claude/`, `NEXT-STEPS.md`, `signups/` | 2026-11-30 | [sweep](2026-11-30-sweep.md) |
+| FM-037 | 2026-11-30 | low | open | Stored XSS through the pairings `game` field (needs the admin password) | 2026-11-30 | [sweep](2026-11-30-sweep.md) |
+| FM-036 | 2026-11-30 | low | open | Homepage noticeboard reports an outage as "No current updates." | 2026-11-30 | [sweep](2026-11-30-sweep.md) |
+| FM-035 | 2026-11-30 | low | open | Sign-up rain banner says "Heavy rain right now" on a 60% chance | 2026-11-30 | [sweep](2026-11-30-sweep.md) |
+| FM-034 | 2026-11-30 | low | open | Shared-header and token drift: menu close-on-scroll, sub colour contrast, menu order, kicker, footer | 2026-11-30 | [sweep](2026-11-30-sweep.md) |
+| FM-033 | 2026-11-30 | low | open | Undo of a multi-person removal lands one place low if one of them has rejoined | 2026-11-30 | [sweep](2026-11-30-sweep.md) |
+| FM-032 | 2026-11-30 | low | open | League admin: reusing a removed player's name merges results; the warning says the opposite | 2026-11-30 | [sweep](2026-11-30-sweep.md) |
+| FM-031 | 2026-11-30 | low | open | Court booking accepts slots already played, then wipes them on Sunday | 2026-11-30 | [sweep](2026-11-30-sweep.md) |
+| FM-030 | 2026-11-30 | low | open | League display: tied players get different positions; namesakes identical in the form guide | 2026-11-30 | [sweep](2026-11-30-sweep.md) |
+| FM-029 | 2026-11-30 | medium | open | Public reads are uncached and each spends the single GitHub token | 2026-11-30 | [sweep](2026-11-30-sweep.md) |
+| FM-028 | 2026-11-30 | medium | open | Tool pages give a newcomer no way to join except a menu item | 2026-11-30 | [sweep](2026-11-30-sweep.md) |
+| FM-027 | 2026-11-30 | medium | open | Pairings page shows an old board with no date under "Tonight's court pairings" | 2026-11-30 | [sweep](2026-11-30-sweep.md) |
+| FM-026 | 2026-11-30 | medium | open | One failed `admin-unlock.js` request leaves every page dead for ordinary visitors | 2026-11-30 | [sweep](2026-11-30-sweep.md) |
+| FM-025 | 2026-11-30 | medium | open | Singles league shows blank standings and no message when its data fails to load | 2026-11-30 | [sweep](2026-11-30-sweep.md) |
+| FM-024 | 2026-11-30 | medium | planned | Homepage share text says "no sign up" | 2026-11-30 | [sweep](2026-11-30-sweep.md) |
+| FM-023 | 2026-11-30 | medium | planned | Auto-sync saves a pairings board with an empty court seat, and applies capacity cuts silently | 2026-11-30 | [sweep](2026-11-30-sweep.md) |
+| FM-022 | 2026-11-30 | medium | planned | Pre-filled WhatsApp join message is in the club's voice, omits Saturday, says "joining fee" | 2026-11-30 | [sweep](2026-11-30-sweep.md) |
+| FM-021 | 2026-11-30 | high | planned | No analytics on any page, so the membership goal cannot be measured | 2026-11-30 | [sweep](2026-11-30-sweep.md) |
+| FM-020 | 2026-11-30 | medium | planned | Public court booking is unlimited and accepts any text as a name | 2026-11-30 | [sweep](2026-11-30-sweep.md) |
+| FM-019 | 2026-11-30 | high | planned | Every page ships a 3.5MB, 8064px photo to phones | 2026-11-30 | [sweep](2026-11-30-sweep.md) |
+| FM-018 | 2026-11-30 | high | planned | Public `submit_score` is unlimited: standings can be rigged and the league file broken | 2026-11-30 | [sweep](2026-11-30-sweep.md) |
+| FM-017 | 2026-11-30 | high | planned | Pairings board gives the wrong places after "add at a place" or "undo removal" | 2026-11-30 | [sweep](2026-11-30-sweep.md) |
+| FM-016 | 2026-08-11 | low | open | Sign-up UI polish: stuck button label, discarded error messages (the `closed` branch is now live code; the rest was not re-examined on 2026-11-30) | 2026-08-11 | [sweep](2026-08-11-sweep.md) |
 | FM-015 | 2026-08-11 | low | parked | Homoglyph names defeat clash detection (needs a deliberate attacker, not a real member) | 2026-08-11 | [sweep](2026-08-11-sweep.md) |
-| FM-014 | 2026-08-11 | low | open | First names published verbatim and archived permanently to the public repo | 2026-08-11 | [sweep](2026-08-11-sweep.md) |
-| FM-013 | 2026-08-11 | medium | open | Overlapping refreshes: a slow stale response can overwrite a newer one | 2026-08-11 | [sweep](2026-08-11-sweep.md) |
-| FM-012 | 2026-08-11 | medium | open | A failed archive blocks both `open` and `reset` with no override | 2026-08-11 | [sweep](2026-08-11-sweep.md) |
-| FM-011 | 2026-08-11 | medium | open | `defaultOpensAt` uses server time, so 8 PM means 9 PM in British Summer Time | 2026-08-11 | [sweep](2026-08-11-sweep.md) |
+| FM-014 | 2026-08-11 | low | open | First names published verbatim and archived permanently to the public repo | 2026-11-30 | [sweep](2026-08-11-sweep.md) |
+| FM-013 | 2026-08-11 | medium | done | Overlapping refreshes: a slow stale response can overwrite a newer one (found fixed 2026-11-30) | 2026-11-30 | [sweep](2026-11-30-sweep.md) |
+| FM-012 | 2026-08-11 | medium | open | A failed archive blocks both `open` and `reset` with no override (now pauses safely with a Resume button, still no override) | 2026-11-30 | [sweep](2026-08-11-sweep.md) |
+| FM-011 | 2026-08-11 | medium | done | `defaultOpensAt` uses server time, so 8 PM means 9 PM in British Summer Time (found fixed 2026-11-30) | 2026-11-30 | [sweep](2026-11-30-sweep.md) |
 | FM-010 | 2026-08-11 | medium | done | Admin password check was an unlimited-rate oracle | 2026-08-11 | [sweep](2026-08-11-sweep.md) |
 | FM-009 | 2026-08-11 | medium | done | Polling could exhaust the Upstash daily command allowance | 2026-08-11 | [sweep](2026-08-11-sweep.md) |
 | FM-008 | 2026-08-11 | high | done | Organiser validated after the old list was already destroyed | 2026-08-11 | [sweep](2026-08-11-sweep.md) |
@@ -30,3 +56,5 @@ Status values: `open`, `planned`, `done`, `parked`. A `parked` item carries its 
 Seeded by hand on 2026-08-06 while setting up the `/pm` skill, so that the first sweep does not rediscover it.
 
 **FM-001 closed 2026-08-11.** Moved to `process.env.ADMIN_PASSWORD` in all three handlers, each guarded so a missing variable returns 500 rather than falling through to an unauthenticated write, and the value was rotated. Confirmed live: the endpoint returns 401 to a wrong password rather than 500. The old value remains in git history permanently and must never be reused.
+
+**2026-11-30 sweep.** FM-011 and FM-013 were found already fixed in the code (`londonInstant()` in `api/_lib/signup-core.js`; the sequence number in `refresh()` in `signup.html`). The fixing commits are older than the history available to the sweep, so they are not named. `planned` on FM-017 to FM-024 means a worked plan is written up in the 2026-11-30 report, not that work has started.
