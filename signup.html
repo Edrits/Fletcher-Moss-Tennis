@@ -440,7 +440,7 @@
         .admin-row { display: flex; gap: 12px; flex-wrap: wrap; }
         .admin-row .text-input { flex: 1; min-width: 140px; }
         /* Reads the two organiser dates back as a sentence, so a mix-up is caught here
-           rather than by thirty members at 8:00 PM. */
+           rather than by thirty members at 6:30 PM. */
         .plan-summary {
             margin: 10px 0 4px; padding: 11px 13px;
             background: var(--green-50); border: none;
@@ -784,7 +784,7 @@
                     <div class="admin-field">
                         <label for="adm-opens">Sign-up opens</label>
                         <input class="text-input" id="adm-opens" type="datetime-local" oninput="updatePlanSummary()">
-                        <span class="admin-field-hint">Defaults to 8:00 PM the night before.</span>
+                        <span class="admin-field-hint">Defaults to 6:30 PM the night before.</span>
                     </div>
                 </div>
                 <details class="admin-details">
@@ -1538,7 +1538,7 @@
             if (current) render();
         }
 
-        // Sensible defaults: tomorrow's session, opening at 7:00 PM tonight
+        // Sensible defaults: the next club session, opening at 6:30 PM the night before
         function prefillAdmin() {
             const cap = Object.assign({ main:16, subs:2, waitlist:10 }, current && current.capacity);
             ['main','subs','waitlist'].forEach(key => { document.getElementById('capacity-' + key).value = cap[key]; });
@@ -1666,7 +1666,7 @@
                 const eve = wizEve();
                 const passed = eve.getTime() <= serverNow();
                 const list = wizEl('div', 'wiz-choices');
-                list.appendChild(wizChoice('8:00 PM the night before',
+                list.appendChild(wizChoice('6:30 PM the night before',
                     passed ? 'That time has passed, so sign-up would open straight away.' : formatDay(eve) + '. This is the usual time.',
                     wiz.opens === 'eve', function () { wiz.opens = 'eve'; wizGo(2); }));
                 list.appendChild(wizChoice('Straight away', 'The button goes live as soon as you finish.',
@@ -1839,11 +1839,11 @@
             return null;
         }
 
-        // 8:00 PM the night before, matching defaultOpensAt() on the server.
+        // 6:30 PM the night before, matching defaultOpensAt() on the server.
         function defaultOpensLocal(dateValue) {
             const parts = String(dateValue).split('-').map(Number);
             if (parts.length !== 3 || !parts[0]) return '';
-            const eve = new Date(parts[0], parts[1] - 1, parts[2] - 1, 20, 0, 0, 0);
+            const eve = new Date(parts[0], parts[1] - 1, parts[2] - 1, 18, 30, 0, 0);
             return isoLocal(eve) + 'T' + pad(eve.getHours()) + ':' + pad(eve.getMinutes());
         }
 
