@@ -2,7 +2,7 @@
 import { validatePairings } from './_lib/pairings-core.js';
 import { checkAdminPassword } from './_lib/admin-auth.js';
 import { readRepoJson, updateRepoJson, repoHandler, httpError } from './_lib/repo-json.js';
-import { planSignupSync, readSignupPlayers, autoSyncPairings, PAIRINGS_FILE } from './_lib/pairings-sync.js';
+import { planSignupSync, readSignupPlayers, autoSyncPairings, signupPairs, PAIRINGS_FILE } from './_lib/pairings-sync.js';
 
 const DATA_FILE = PAIRINGS_FILE;
 
@@ -40,7 +40,7 @@ export default repoHandler(async (req, res) => {
     return res.status(200).json((await catchUp(data)) || data || defaultData);
   }
 
-  const { action, password, players, numCourts, numGames, generatedGames, activeGame, signupSession, from, expect } = req.body || {};
+  const { action, password, players, numCourts, numGames, generatedGames, activeGame, signupSession, from, expect, base, renamed } = req.body || {};
   const denied = await checkAdminPassword(req, password);
   if (denied) return res.status(denied.status).json({ error: denied.error });
 
@@ -105,6 +105,40 @@ export default repoHandler(async (req, res) => {
     updated: new Date().toISOString()
   };
 
-  await updateRepoJson(DATA_FILE, () => dataToSave, 'Updated court pairings');
-  return res.status(200).json({ success: true, data: dataToSave });
+  // A board that follows the sign-up records who on it came from the sign-up (see
+  // signupPairs). The sign-up is read to pair up new names; if it cannot be read, the pairs
+  // already stored are carried forward as they are.
+  const session = dataToSave.signupSession;
+  let signup = null;
+  if (session) {
+    let timer;
+    try {
+      signup = await Promise.race([
+        readSignupPlayers(),
+        new Promise(resolve => { timer = setTimeout(() => resolve(null), 3000); })
+      ]);
+    } catch (err) {
+      console.error('Sign-up read failed while saving pairings:', err);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  const rename = renamed && typeof renamed.from === 'string' && typeof renamed.to === 'string' &&
+    renamed.to.trim() && renamed.to.length <= 60 ? renamed : null;
+
+  const saved = await updateRepoJson(DATA_FILE, current => {
+    // `base` is the `updated` stamp of the board the organiser was looking at. The page
+    // sends the whole board, so a tab opened before a dropout was handled would otherwise
+    // put the leaver back and undo the promotion with its next drag.
+    if (typeof base === 'string' && current && current.updated !== base) {
+      throw httpError(409, 'The board has changed since you opened it, so this change was not saved. The latest board is being loaded. Please make the change again.');
+    }
+    if (!session) return dataToSave;
+    const same = current && current.signupSession && current.signupSession.id === session.id;
+    const pairs = signupPairs(dataToSave.players,
+      signup && signup.id === session.id ? signup.signed : [],
+      same && Array.isArray(current.signupNames) ? current.signupNames : [], rename);
+    return pairs.length ? { ...dataToSave, signupNames: pairs } : dataToSave;
+  }, 'Updated court pairings');
+  return res.status(200).json({ success: true, data: saved });
 });

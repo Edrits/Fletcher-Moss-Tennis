@@ -59,6 +59,10 @@ The server decides whether sign-up is open, by comparing its own clock to `opens
 
 **The pairings board follows the sign-up.** When someone leaves or is removed, `api/signup.js` calls `autoSyncPairings()` in `api/_lib/pairings-sync.js`, which applies the sign-up's promotion rule to `pairings.json`: the first sub takes the leaver's exact places, the new sub takes that sub's. It only acts on a board stamped with the same sign-up session (`signupSession`), only before the session starts (`sessionStartsAt()`), and only when every place can be handed over; otherwise the organiser sees a prompt on the board. It is guarded and time-limited so it can never fail or hold up a cancellation. The organiser's "Update from sign-up" button uses the same `planSignupSync()` through `api/pairings.js`, so the two cannot disagree.
 
+A board that follows the sign-up stores `signupNames`, pairs of sign-up name and name on the board, kept up by the server on every save (`signupPairs()`). Only a paired player can count as a dropout. Don't go back to "on the board but not on the sign-up": that is also true of a guest typed in by hand and of anyone renamed on the board, and both used to lose their games to a sub. A board with no `signupNames` still falls back to matching by name.
+
+Every save from `pairings.html` sends the whole board, so it also sends `base`, the `updated` stamp of the board it loaded. `api/pairings.js` answers 409 if the stored board has moved on, and the page reloads. Generating from the list and resetting are deliberate replacements and send no `base`.
+
 ## Editing data-backed pages
 
 When changing the shape of data used by a page (e.g. adding a field to a box-league player), update three places together: the inline `<script>` in the HTML page, the corresponding `api/*.js` handler's read/write logic, and — if you want existing data to reflect it immediately rather than waiting for the next save — the root JSON file itself.
