@@ -1,5 +1,7 @@
 # High-priority implementation, 2026-09-08
 
+> **Numbering.** The FM numbers FM-017 to FM-029 in this report were renumbered on 2026-11-30, because a later sweep used the same numbers. Add 26 to each: FM-017 here is FM-043 in [BACKLOG.md](BACKLOG.md), up to FM-029, which is FM-055. Numbers below FM-017 are unchanged.
+
 Three of the four high-priority findings are implemented and verified locally. Nothing has been committed, pushed or deployed. Live member data and the existing root JSON files were not changed.
 
 | Finding | Local outcome |

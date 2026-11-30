@@ -6,6 +6,19 @@ Status values: `open`, `planned`, `done`, `parked`. A `parked` item carries its 
 
 | ID | Opened | Severity | Status | Title | Last seen | Report |
 |---|---|---|---|---|---|---|
+| FM-055 | 2026-09-06 | low | parked | League and pairings back-to-top controls never appear; native scrolling works, revisit with navigation changes | 2026-09-06 | [sweep](2026-09-06-sweep.md) |
+| FM-054 | 2026-09-06 | medium | open | Pairings substitute text has 4.00:1 contrast; sign-up correction not propagated | 2026-09-06 | [sweep](2026-09-06-sweep.md) |
+| FM-053 | 2026-09-06 | medium | open | Failed noticeboard and pairings reads masquerade as genuinely empty content | 2026-09-06 | [sweep](2026-09-06-sweep.md) |
+| FM-052 | 2026-09-06 | medium | open | Keyboard users cannot reach pairings player rename and swap actions | 2026-09-06 | [sweep](2026-09-06-sweep.md) |
+| FM-051 | 2026-09-06 | low | open | Saturday structured hours close at 1:00 PM instead of the displayed 2:00 PM | 2026-09-06 | [sweep](2026-09-06-sweep.md) |
+| FM-050 | 2026-09-06 | medium | open | Agreed WhatsApp click measurement absent from site source; deployment instrumentation unverified | 2026-09-06 | [sweep](2026-09-06-sweep.md) |
+| FM-049 | 2026-09-06 | medium | open | WhatsApp joining links quote £5 on sign-up and £10 elsewhere | 2026-09-06 | [sweep](2026-09-06-sweep.md) |
+| FM-048 | 2026-09-06 | high | done | Session transition races fixed locally; deployment pending | 2026-09-08 | [implementation](2026-09-08-high-priority-fixes.md) |
+| FM-047 | 2026-09-06 | medium | planned | Stale Undo uses an array index and can delete the wrong league match | 2026-09-06 | [sweep](2026-09-06-sweep.md) |
+| FM-046 | 2026-09-06 | medium | planned | Sign-up admin unlock retains no credential when browser storage is blocked | 2026-09-06 | [sweep](2026-09-06-sweep.md) |
+| FM-045 | 2026-09-06 | high | done | Blocked-storage pairings load fixed locally; deployment pending | 2026-09-08 | [implementation](2026-09-08-high-priority-fixes.md) |
+| FM-044 | 2026-09-06 | high | done | Duplicate pairings identities rejected locally; deployment pending | 2026-09-08 | [implementation](2026-09-08-high-priority-fixes.md) |
+| FM-043 | 2026-09-06 | high | planned | Replaying public league results creates duplicate matches and inflates standings | 2026-09-06 | [sweep](2026-09-06-sweep.md) |
 | FM-042 | 2026-11-30 | low | open | Thirteen test entries in the public sign-up history for 12 August | 2026-11-30 | [sweep](2026-11-30-sweep.md) |
 | FM-041 | 2026-11-30 | low | open | Join button clipped at 320px on the homepage | 2026-11-30 | [sweep](2026-11-30-sweep.md) |
 | FM-040 | 2026-11-30 | low | open | SEO housekeeping: shared h1, no share tags on tool pages, stale sitemap dates, JSON-LD gaps | 2026-11-30 | [sweep](2026-11-30-sweep.md) |
@@ -58,3 +71,9 @@ Seeded by hand on 2026-08-06 while setting up the `/pm` skill, so that the first
 **FM-001 closed 2026-08-11.** Moved to `process.env.ADMIN_PASSWORD` in all three handlers, each guarded so a missing variable returns 500 rather than falling through to an unauthenticated write, and the value was rotated. Confirmed live: the endpoint returns 401 to a wrong password rather than 500. The old value remains in git history permanently and must never be reused.
 
 **2026-11-30 sweep.** FM-011 and FM-013 were found already fixed in the code (`londonInstant()` in `api/_lib/signup-core.js`; the sequence number in `refresh()` in `signup.html`). The fixing commits are older than the history available to the sweep, so they are not named. `planned` on FM-017 to FM-024 means a worked plan is written up in the 2026-11-30 report, not that work has started.
+
+**September sweep renumbered 2026-11-30.** The 2026-09-06 sweep and the 2026-11-30 sweep were written on separate branches, and both numbered their findings from FM-017. The November numbers stand. The September findings are now FM-043 to FM-055, in the same order: old FM-017 is FM-043, old FM-018 is FM-044, and so on up to old FM-029, which is FM-055. The two September reports still use the old numbers and say so at the top.
+
+The September rows carry their September status and were not re-examined on 30 November, so the next sweep should check each one. Some probably overlap a November finding: FM-043 with FM-018 (public league results), FM-049 with FM-022 (WhatsApp joining message), FM-050 with FM-021 (measurement), FM-053 with FM-036 (failed reads shown as empty) and FM-054 with FM-034 (sub colour contrast).
+
+**2026-09-08 implementation, in the new numbers.** FM-044, FM-045 and FM-048 were implemented and tested locally. FM-043 still needed the rematch rule. FM-053's pairings read-error state was handled; the noticeboard part stayed open. See the [implementation and rollout notes](2026-09-08-high-priority-fixes.md).
