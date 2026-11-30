@@ -152,13 +152,13 @@ export function nextSession(now) {
   return null;
 }
 
-// Default opening time: 8:00 PM the night before. Returned as a Date so the caller can
+// Default opening time: 6:30 PM the night before. Returned as a Date so the caller can
 // store it as an ISO string; an admin may override it per session.
 export function defaultOpensAt(sessionDate) {
   const [y, m, d] = sessionDate.split('-').map(Number);
   // Day 0 rolls back into the previous month, and Date.UTC handles the year boundary
   // and leap days with it.
-  return londonInstant(y, m, d - 1, 20, 0);
+  return londonInstant(y, m, d - 1, 18, 30);
 }
 
 // ── Session code ────────────────────────────────────────────────────────────

@@ -296,8 +296,8 @@ group('defaultOpensAt');
 
 const opensThu = defaultOpensAt('2026-08-13');
 check('opens the night before', isoDate(opensThu), '2026-08-12');
-check('opens at 8:00 PM London time', londonHour(opensThu), 20);
-check('minutes are zeroed', londonParts(opensThu).minute, 0);
+check('opens at 6:30 PM London time', opensThu.toISOString(), '2026-08-12T17:30:00.000Z');
+check('opens on the half hour', londonParts(opensThu).minute, 30);
 check('seconds are zeroed', londonParts(opensThu).second, 0);
 check('milliseconds are zeroed', opensThu.getMilliseconds(), 0);
 check('handles the first of the month', isoDate(defaultOpensAt('2026-09-01')), '2026-08-31');
@@ -330,10 +330,10 @@ check('a winter Monday ends at 8:00 PM GMT, which is 20:00 UTC',
 check('a winter Thursday ends at 8:00 PM GMT, which is 20:00 UTC',
   sessionEndsAt('2026-01-08').toISOString(), '2026-01-08T20:00:00.000Z');
 
-check('summer sign-up opens 8:00 PM BST the night before, which is 19:00 UTC',
-  defaultOpensAt('2026-08-17').toISOString(), '2026-08-16T19:00:00.000Z');
-check('winter sign-up opens 8:00 PM GMT the night before, which is 20:00 UTC',
-  defaultOpensAt('2026-01-05').toISOString(), '2026-01-04T20:00:00.000Z');
+check('summer sign-up opens 6:30 PM BST the night before, which is 17:30 UTC',
+  defaultOpensAt('2026-08-17').toISOString(), '2026-08-16T17:30:00.000Z');
+check('winter sign-up opens 6:30 PM GMT the night before, which is 18:30 UTC',
+  defaultOpensAt('2026-01-05').toISOString(), '2026-01-04T18:30:00.000Z');
 
 // The 2026 changes: forward on 29 March, back on 25 October.
 check('the day the clocks go forward is still an 8:00 PM local finish',
