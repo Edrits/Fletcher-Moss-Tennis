@@ -1,170 +1,113 @@
 {
-  "players": [
-    {
-      "name": "Ed",
-      "sub": false
-    },
-    {
-      "name": "Art",
-      "sub": false
-    },
-    {
-      "name": "Luke B.",
-      "sub": false
-    },
-    {
-      "name": "Owen M.",
-      "sub": false
-    },
-    {
-      "name": "Nehal",
-      "sub": false
-    },
-    {
-      "name": "Sasha",
-      "sub": false
-    },
-    {
-      "name": "Josh",
-      "sub": false
-    },
-    {
-      "name": "Tom",
-      "sub": false
-    },
-    {
-      "name": "Will M.",
-      "sub": true
-    },
-    {
-      "name": "Will H.",
-      "sub": true
-    }
-  ],
+  "players": [],
   "numCourts": 2,
   "numGames": 4,
   "generatedGames": [
     {
       "game": 1,
-      "sitters": [
-        "Will M.",
-        "Will H."
-      ],
+      "sitters": [],
       "courts": [
         [
           [
-            "Nehal",
-            "Owen M."
+            "",
+            ""
           ],
           [
-            "Tom",
-            "Art"
+            "",
+            ""
           ]
         ],
         [
           [
-            "Luke B.",
-            "Sasha"
+            "",
+            ""
           ],
           [
-            "Ed",
-            "Josh"
+            "",
+            ""
           ]
         ]
       ]
     },
     {
       "game": 2,
-      "sitters": [
-        "Josh",
-        "Tom"
-      ],
+      "sitters": [],
       "courts": [
         [
           [
-            "Nehal",
-            "Will M."
+            "",
+            ""
           ],
           [
-            "Luke B.",
-            "Ed"
+            "",
+            ""
           ]
         ],
         [
           [
-            "Will H.",
-            "Sasha"
+            "",
+            ""
           ],
           [
-            "Art",
-            "Owen M."
+            "",
+            ""
           ]
         ]
       ]
     },
     {
       "game": 3,
-      "sitters": [
-        "Nehal",
-        "Sasha"
-      ],
+      "sitters": [],
       "courts": [
         [
           [
-            "Tom",
-            "Josh"
+            "",
+            ""
           ],
           [
-            "Art",
-            "Ed"
+            "",
+            ""
           ]
         ],
         [
           [
-            "Will M.",
-            "Luke B."
+            "",
+            ""
           ],
           [
-            "Will H.",
-            "Owen M."
+            "",
+            ""
           ]
         ]
       ]
     },
     {
       "game": 4,
-      "sitters": [
-        "Luke B.",
-        "Owen M."
-      ],
+      "sitters": [],
       "courts": [
         [
           [
-            "Will M.",
-            "Ed"
+            "",
+            ""
           ],
           [
-            "Art",
-            "Will H."
+            "",
+            ""
           ]
         ],
         [
           [
-            "Nehal",
-            "Tom"
+            "",
+            ""
           ],
           [
-            "Josh",
-            "Sasha"
+            "",
+            ""
           ]
         ]
       ]
     }
   ],
   "activeGame": 3,
-  "signupSession": {
-    "id": "bdd812de-7e16-4570-8598-765e83b2df68",
-    "date": "2026-11-19"
-  },
-  "updated": "2026-11-30T19:37:23.733Z"
+  "updated": "2026-11-30T19:37:28.481Z"
 }
