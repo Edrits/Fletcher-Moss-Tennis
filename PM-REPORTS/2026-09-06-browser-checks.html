@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>PM local browser checks</title>
+<style>body{font:16px system-ui;max-width:900px;margin:24px auto}pre{white-space:pre-wrap}iframe{width:375px;height:500px;border:1px solid #aaa}</style>
+<h1>PM local browser checks</h1>
+<p>Read-only source fixtures. API calls are mocked. No production writes or credentials.</p>
+<pre id="results">Running…</pre><div id="frames"></div>
+<script>
+const results = document.getElementById('results');
+results.textContent = '';
+window.addEventListener('message', event => {
+  if (![...document.querySelectorAll('iframe')].some(f => f.contentWindow === event.source)) return;
+  results.textContent += JSON.stringify(event.data) + '\n';
+});
+async function fixture(name, file, extra, blockedStorage = false, response = {}, failRead = false) {
+  const raw = await (await fetch('../' + file)).text();
+  const doc = new DOMParser().parseFromString(raw, 'text/html');
+  doc.querySelectorAll('link, img, iframe, script[src]').forEach(n => n.remove());
+  const bootstrap = doc.createElement('script');
+  bootstrap.textContent = `
+    const fixtureName = ${JSON.stringify(name)};
+    window.fetch = async () => ({ok:${!failRead},status:${failRead ? 500 : 200},json:async()=>(${JSON.stringify(response)})});
+    window.alert = () => {}; window.prompt = () => null;
+    ${blockedStorage ? "Object.defineProperty(window, 'sessionStorage', {get(){throw new DOMException('Storage blocked for PM fixture','SecurityError')}});" : "Object.defineProperty(window, 'sessionStorage', {value:{getItem(){return null},setItem(){},removeItem(){}}});"}
+    window.addEventListener('unhandledrejection', e => parent.postMessage({fixture:fixtureName,error:String(e.reason)}, '*'));
+  `;
+  doc.head.prepend(bootstrap);
+  const tail = doc.createElement('script');
+  tail.textContent = `setTimeout(async () => { try { ${extra} } catch(e){ parent.postMessage({fixture:fixtureName,error:String(e)}, '*'); } }, 200);`;
+  doc.body.append(tail);
+  const heading = document.createElement('h2'); heading.textContent = name;
+  document.getElementById('frames').append(heading);
+  const frame = document.createElement('iframe');
+  frame.setAttribute('sandbox','allow-scripts');
+  frame.srcdoc = doc.documentElement.outerHTML;
+  document.getElementById('frames').append(frame);
+}
+(async () => {
+  const saved = await (await fetch('../pairings.json')).json();
+  await fixture('FM-019 blocked storage', 'pairings.html', `
+    parent.postMessage({fixture:fixtureName, screens:['setup-screen','game-screen','locked-empty'].map(id=>({id,display:getComputedStyle(document.getElementById(id)).display}))}, '*');
+  `, true, saved);
+  await fixture('FM-018 duplicate names', 'pairings.html', `
+    players = ['Alex','B','C','D','Alex'].map(name=>({name,sub:false})); numCourts=1; numGames=1;
+    saveSession=async()=>true;
+    await generate();
+    parent.postMessage({fixture:fixtureName,games:generatedGames}, '*');
+  `);
+  await fixture('FM-020 blocked admin storage', 'signup.html', `
+    rememberAdmin('local-fixture-only');
+    parent.postMessage({fixture:fixtureName,isAdminAfterRemember:isAdmin()}, '*');
+  `, true);
+  await fixture('FM-027 unavailable noticeboard', 'index.html', `
+    parent.postMessage({fixture:fixtureName,notice:document.getElementById('noticeDisplay').textContent}, '*');
+  `, false, {}, true);
+  await fixture('FM-026/028/029 rendered pairings checks', 'pairings.html', `
+    editMode=true; renderGameScreen();
+    const label=document.querySelector('.s-label');
+    const style=getComputedStyle(label);
+    const controls=[...document.querySelectorAll('.pp:not(.ball)')];
+    window.scrollTo(0, document.body.scrollHeight);
+    parent.postMessage({fixture:fixtureName,playerControls:controls.length,focusablePlayers:controls.filter(e=>e.tabIndex>=0).length,colour:style.color,background:getComputedStyle(label.parentElement).backgroundColor,fontSize:style.fontSize,backToTopOpacity:getComputedStyle(document.getElementById('scrollTop')).opacity}, '*');
+  `, false, saved);
+})();
+</script></html>
