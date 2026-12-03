@@ -1,5 +1,30 @@
 {
-  "players": [],
+  "players": [
+    {
+      "name": "Rebecca",
+      "sub": false
+    },
+    {
+      "name": "Will",
+      "sub": false
+    },
+    {
+      "name": "Ting",
+      "sub": false
+    },
+    {
+      "name": "Lucy",
+      "sub": false
+    },
+    {
+      "name": "Ali",
+      "sub": false
+    },
+    {
+      "name": "Rod",
+      "sub": false
+    }
+  ],
   "numCourts": 2,
   "numGames": 4,
   "generatedGames": [
@@ -9,21 +34,21 @@
       "courts": [
         [
           [
-            "",
-            ""
+            "Will",
+            "Rod"
           ],
           [
-            "",
-            ""
+            "Ting",
+            "Rebecca"
           ]
         ],
         [
           [
-            "",
+            "Ali",
             ""
           ],
           [
-            "",
+            "Lucy",
             ""
           ]
         ]
@@ -35,21 +60,21 @@
       "courts": [
         [
           [
-            "",
-            ""
+            "Ali",
+            "Lucy"
           ],
           [
-            "",
-            ""
+            "Will",
+            "Ting"
           ]
         ],
         [
           [
-            "",
+            "Rebecca",
             ""
           ],
           [
-            "",
+            "Rod",
             ""
           ]
         ]
@@ -61,21 +86,21 @@
       "courts": [
         [
           [
-            "",
-            ""
+            "Rebecca",
+            "Lucy"
           ],
           [
-            "",
-            ""
+            "Rod",
+            "Ali"
           ]
         ],
         [
           [
-            "",
+            "Will",
             ""
           ],
           [
-            "",
+            "Ting",
             ""
           ]
         ]
@@ -87,27 +112,27 @@
       "courts": [
         [
           [
-            "",
-            ""
+            "Rod",
+            "Ting"
           ],
           [
-            "",
-            ""
+            "Rebecca",
+            "Will"
           ]
         ],
         [
           [
-            "",
+            "Ali",
             ""
           ],
           [
-            "",
+            "Lucy",
             ""
           ]
         ]
       ]
     }
   ],
-  "activeGame": 1,
-  "updated": "2026-11-30T19:37:42.275Z"
+  "activeGame": 0,
+  "updated": "2026-12-03T15:41:34.567Z"
 }
