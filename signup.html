@@ -541,6 +541,7 @@
             .scroll-top { right: 16px; }
         }
     </style>
+    <link rel="stylesheet" href="/court-weather.css">
 </head>
 <body>
 
@@ -614,6 +615,11 @@
             <p class="lede">Book your place for the next session.</p>
         </div>
 
+        <details class="court-outlook" id="courtOutlook">
+            <summary>Checking session weather…</summary>
+            <div class="court-hours"></div>
+            <a href="https://www.metoffice.gov.uk/weather/forecast/gcqrv6br3" target="_blank" rel="noopener noreferrer">Full Met Office forecast ↗</a>
+        </details>
         <div id="organiser-slot"></div>
 
         <!-- First paint. Replaced as soon as the first GET lands, or turned into a
@@ -837,7 +843,7 @@
                 </div>
             </div>
             <p style="margin-top: 25px; font-size: 0.9em; opacity: 0.5;">Hope to see you on the court soon.</p>
-            <p style="font-size: 0.8rem; margin-top: 12px;">Weather from <a style="color: inherit" href="https://open-meteo.com/en/docs/ukmo-api">Open-Meteo</a> · UK Met Office (<a style="color: inherit" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>) with automatic fallback</p>
+            <p style="font-size: 0.8rem; margin-top: 12px;">Weather data © Crown copyright, Met Office · <a style="color: inherit" href="https://open-meteo.com/en/docs/ukmo-api">Open-Meteo</a> (<a style="color: inherit" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>)</p>
         </div>
     </footer>
     <script defer src="/court-weather.js"></script>
@@ -1091,6 +1097,14 @@
             const waitList = Array.isArray(d.waitlist) ? d.waitlist : [];
             const state = d.state || 'pending';
             const hasSession = !!(d.date || d.label);
+
+            // Pass only the public date and slot to the forecast.
+            const outlook = document.getElementById('courtOutlook');
+            if (outlook.dataset.date !== (d.date || '') || outlook.dataset.slot !== (d.label || '')) {
+                outlook.dataset.date = d.date || '';
+                outlook.dataset.slot = d.label || '';
+                outlook.dispatchEvent(new Event('slotchange'));
+            }
 
             // Session header
             document.getElementById('session-label').textContent = d.label || 'Next session';

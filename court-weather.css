@@ -1,0 +1,18 @@
+.court-outlook {
+    margin: 1rem auto;
+    max-width: 44rem;
+    font-size: .9rem;
+    line-height: 1.5;
+    color: #213d10;
+    background: #f3f9f1;
+    border: 1px solid #c8e6c9;
+    border-radius: 12px;
+    text-align: left;
+    padding: .75rem 1rem;
+    font-variant-numeric: tabular-nums;
+}
+.court-outlook summary { cursor: pointer; font-weight: 600; }
+.court-outlook a { color: #3a6c1c; text-decoration: underline; font-size: .82rem; }
+.court-outlook .court-hours { margin: .6rem 0; }
+.court-hours > div { padding: .45rem 0; border-top: 1px solid #c8e6c9; }
+.court-hours small { display: block; font-size: .8rem; color: #454b41; margin-top: .25rem; }

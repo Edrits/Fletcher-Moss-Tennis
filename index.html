@@ -815,6 +815,7 @@
             .top-cta { display: none; }
         }
     </style>
+    <link rel="stylesheet" href="/court-weather.css">
 </head>
 <body>
 
@@ -982,6 +983,11 @@
                 <div class="ds-card session-card fade-in stagger-2"><div class="day">Thursday</div><div class="time">6:00 to 8:00 PM</div></div>
                 <div class="ds-card session-card fade-in stagger-3"><div class="day">Saturday</div><div class="time">11:00 AM to 1:00 PM</div></div>
             </div>
+        <details class="court-outlook" id="courtOutlook">
+            <summary>Checking session weather…</summary>
+            <div class="court-hours"></div>
+            <a href="https://www.metoffice.gov.uk/weather/forecast/gcqrv6br3" target="_blank" rel="noopener noreferrer">Full Met Office forecast ↗</a>
+        </details>
             <div class="fade-in" style="text-align:center; margin-top:32px;">
                 <a href="signup.html" class="btn btn-lg">Sign up for the next session</a>
                 <p class="singles-note">We have a singles league too. <a href="singles-league.html">Explore the FMST Singles League →</a></p>
@@ -1103,7 +1109,7 @@
                 </div>
             </div>
             <p class="footer-sign">Hope to see you on the court soon.</p>
-            <p style="font-size: 0.8rem; margin-top: 12px;">Weather from <a style="color: inherit" href="https://open-meteo.com/en/docs/ukmo-api">Open-Meteo</a> · UK Met Office (<a style="color: inherit" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>) with automatic fallback</p>
+            <p style="font-size: 0.8rem; margin-top: 12px;">Weather data © Crown copyright, Met Office · <a style="color: inherit" href="https://open-meteo.com/en/docs/ukmo-api">Open-Meteo</a> (<a style="color: inherit" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>)</p>
         </div>
     </footer>
     <script defer src="/court-weather.js"></script>

@@ -515,6 +515,7 @@
             .court .pp.long { font-size: 11px; padding-left: 3px; padding-right: 3px; letter-spacing: -.1px; }
         }
     </style>
+    <link rel="stylesheet" href="/court-weather.css">
 </head>
 <body>
 
@@ -587,6 +588,11 @@
             <h2>Court pairings</h2>
         </div>
 
+        <details class="court-outlook" id="courtOutlook">
+            <summary>Checking session weather…</summary>
+            <div class="court-hours"></div>
+            <a href="https://www.metoffice.gov.uk/weather/forecast/gcqrv6br3" target="_blank" rel="noopener noreferrer">Full Met Office forecast ↗</a>
+        </details>
         <div id="load-error" class="card" style="display:none;" role="status">
             <p>Could not load the pairings. Your saved board has not been changed.</p>
             <button class="btn-opt" onclick="loadCurrentSession()">Try again</button>
@@ -724,7 +730,7 @@
                 </div>
             </div>
             <p style="margin-top: 25px; font-size: 0.9em; opacity: 0.5;">Hope to see you on the court soon.</p>
-            <p style="font-size: 0.8rem; margin-top: 12px;">Weather from <a style="color: inherit" href="https://open-meteo.com/en/docs/ukmo-api">Open-Meteo</a> · UK Met Office (<a style="color: inherit" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>) with automatic fallback</p>
+            <p style="font-size: 0.8rem; margin-top: 12px;">Weather data © Crown copyright, Met Office · <a style="color: inherit" href="https://open-meteo.com/en/docs/ukmo-api">Open-Meteo</a> (<a style="color: inherit" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>)</p>
         </div>
     </footer>
     <script defer src="/court-weather.js"></script>
