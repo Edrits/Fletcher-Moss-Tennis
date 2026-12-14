@@ -123,11 +123,10 @@
             padding: 12px 30px;
             box-shadow: var(--shadow-md);
             position: sticky; top: 0; left: 0; width: 100%; z-index: 1000;
-            transition: padding var(--duration-base) var(--ease-standard),
-                        background var(--duration-base) var(--ease-standard),
-                        box-shadow var(--duration-base) var(--ease-standard),
-                        margin-bottom var(--duration-base) var(--ease-standard),
-                        transform 0.5s ease, opacity 0.5s ease;
+            --bar-lift: 68px;
+            --logo-scale: .5254;
+            --title-shift: -56px;
+            --title-scale: .68;
         }
 
         /* Warm hairline along the bottom edge, fading out at both ends */
@@ -137,27 +136,29 @@
             background: linear-gradient(90deg, transparent, var(--gold-300) 22%, var(--gold-accent) 50%, var(--gold-300) 78%, transparent);
         }
 
-        /* Compacts into a slim frosted strip once you scroll past the hero. The margin gives
-           the page back exactly the height the bar loses (--bar-shrink, measured by
-           measureTopBar()), and animates with it, so the content below never moves. If
-           it moved, the browser would shift the scroll to keep your place, which can
-           carry the scroll back over the line and un-compact the bar: on laptops it
-           flickered between big and small when you stopped scrolling just past the hero. */
-        .top-bar.compact {
-            margin-bottom: var(--bar-shrink, 0px);
-            padding: 6px 30px;
-            background: linear-gradient(160deg, rgba(21,43,12,.93) 0%, rgba(45,80,22,.93) 100%);
-            backdrop-filter: blur(var(--blur-glass));
-            -webkit-backdrop-filter: blur(var(--blur-glass));
-            box-shadow: var(--shadow-lg);
+        /* Keep the sticky box in flow at full height. Slide its top offscreen
+           and centre the controls in the remaining visible strip. */
+        .top-bar.compact { transform: translateY(calc(-1 * var(--bar-lift))); }
+        .compact .top-bar-inner { transform: translateY(calc(var(--bar-lift) / 2)); }
+        .top-logo, .top-title { transform-origin: left center; }
+        .compact .top-logo { transform: scale(var(--logo-scale)); }
+        .compact .top-title {
+            transform: translate(var(--title-shift), 10px) scale(var(--title-scale));
         }
-        .top-bar.compact .top-logo { width: 62px; height: 62px; }
-        .top-bar.compact .top-title .brand-name { font-size: 1.3em; }
-        .top-bar.compact .top-title .tagline { opacity: 0; max-height: 0; margin: 0; }
-        .top-bar.measuring, .top-bar.measuring * { transition: none !important; animation: none !important; }
+        .compact .tagline { opacity: 0; }
 
+        @media (max-width: 1050px) {
+            .top-bar { --title-scale: .86; }
+        }
         @media (max-width: 768px) {
-            .top-bar.mobile-hidden { transform: translateY(-100%); opacity: 0; }
+            .top-bar { --bar-lift: 18px; --logo-scale: .8611; --title-shift: -10px; --title-scale: 1; }
+            .top-bar.mobile-hidden { transform: translateY(-100%); }
+        }
+        @media (prefers-reduced-motion: no-preference) {
+            .top-bar, .top-bar-inner, .top-logo, .top-title {
+                transition: transform 180ms cubic-bezier(.22,.61,.36,1);
+            }
+            .top-title .tagline { transition: opacity 120ms ease; }
         }
 
         .top-bar-inner {
@@ -169,30 +170,16 @@
         .top-logo {
             width: 118px; height: 118px; object-fit: contain;
             border-radius: 50%; box-shadow: var(--shadow-md); flex-shrink: 0;
-            transition: width var(--duration-base) var(--ease-standard),
-                        height var(--duration-base) var(--ease-standard);
         }
 
         .top-title .brand-name {
             font-family: var(--font-display);
-            /* Scales with the screen up to its full 2em. At a fixed 2em the name is about
-               540px wide and, on tablets (roughly 770 to 950px, iPad portrait included),
-               pushed the sign-up button and the menu off the edge of the bar. It cannot
-               wrap here: rippleTitle() builds it from non-breaking letters above 768px. */
             font-size: clamp(1.3rem, 2.9vw, 2em); font-weight: 600; color: #fff; margin-bottom: 3px; white-space: nowrap;
-            transition: font-size var(--duration-base) var(--ease-standard);
         }
         .top-title .tagline {
             font-size: var(--text-xs); color: rgba(244,242,234,.78); white-space: nowrap;
             text-transform: uppercase; letter-spacing: var(--tracking-wider); font-weight: 600;
-            transition: opacity var(--duration-base) var(--ease-standard),
-                        max-height var(--duration-base) var(--ease-standard);
-            max-height: 2em;
         }
-
-        /* rippleTitle() splits the club name into non-breaking letters so it never wraps
-           mid-word. The letters used to animate in on load; they now simply sit there. */
-        .ripple-text span { display: inline-block; }
 
         /* Header tabs, for screens wide enough to show them instead of the menu button.
            They are the menu laid out in the bar: the same gold line icons and
@@ -805,12 +792,7 @@
            Below 561px it is hidden again, deliberately. A 375px bar offers about 345px and
            the club name alone wants 290 of it, so name plus button plus hamburger cannot
            all fit: something has to be cut, and cutting the club's own name off its header
-           is the wrong trade. Phones are not left without a route in, they get the large
-           "Session sign-up" button in the hero and the link in the hamburger menu.
-
-           Shrinking the name to fit was tried and does not work either: rippleTitle()
-           rebuilds the name as one span per character with non-breaking spaces, so it wraps
-           mid-word ("Fletcher Moss Soc / ial Tennis Club") rather than between words. */
+           is the wrong trade. Phones have the sign-up button in the hero and menu. */
         @media (max-width: 560px) {
             .top-cta { display: none; }
         }
@@ -1172,7 +1154,7 @@
             const nav = document.getElementById('mobileNav');
             const btn = document.getElementById('hamburger');
             // Measure the header so the menu can cap itself to the visible space below it.
-            if (open) nav.style.setProperty('--header-h', nav.parentElement.offsetHeight + 'px');
+            if (open) nav.style.setProperty('--header-h', visibleBarHeight(nav.parentElement) + 'px');
             nav.classList.toggle('open', open);
             btn.classList.toggle('open', open);
             document.getElementById('mobileNavScrim').classList.toggle('open', open);
@@ -1288,56 +1270,20 @@
             }
         }
 
-        // Top bar: compacts into a slim strip past the hero so the nav stays reachable.
-        // On mobile it still tucks away while scrolling down, and returns on scroll up.
-        //
-        // Three things keep this steady rather than jittery as the bar shrinks:
-        //
-        // 1. The page does not move. Compacting shortens the bar by about 68px, and because
-        //    the bar is position:sticky it sits in the flow, so on its own that shrink pulls
-        //    the page up. The browser then scrolls back the same distance to keep your
-        //    place, which is more than the gap between the on and off points below, so the
-        //    bar un-compacted, the page dropped back, and it compacted again, over and over.
-        //    The compact bar now carries a bottom margin equal to what it lost (see
-        //    .top-bar.compact), measured here rather than hard-coded because the bar's
-        //    height depends on the screen width and the font.
-        // 2. Hysteresis. Separate on and off points mean the scroll has to travel a real
-        //    distance before the state can flip back.
-        // 3. One update per frame. The listener used to run layout-affecting class changes
-        //    on every scroll event, which fire far faster than the screen redraws.
+        // Only menu opening and anchor navigation need the visible bar height.
+        function visibleBarHeight(bar) {
+            const lift = bar.classList.contains('compact')
+                ? parseFloat(getComputedStyle(bar).getPropertyValue('--bar-lift')) : 0;
+            return bar.offsetHeight - lift;
+        }
+
         let lastScrollPosition = 0;
         let scrollQueued = false;
-        let compactBarHeight = 0;
-
-        // Measured on a hidden copy of the bar, so the real one never changes size here.
-        function measureTopBar() {
-            const bar = document.getElementById('topBar');
-            const copy = bar.cloneNode(true);
-            copy.removeAttribute('id');
-            copy.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
-            copy.classList.remove('compact', 'mobile-hidden');
-            copy.classList.add('measuring');
-            copy.setAttribute('aria-hidden', 'true');
-            copy.style.cssText = 'position:absolute; top:0; left:0; visibility:hidden; pointer-events:none;';
-            document.body.appendChild(copy);
-            const full = copy.offsetHeight;
-            copy.classList.add('compact');
-            compactBarHeight = copy.offsetHeight;
-            copy.remove();
-            document.documentElement.style.setProperty('--bar-shrink', Math.max(0, full - compactBarHeight) + 'px');
-        }
-        measureTopBar();
-        // Fonts arriving and the screen width both change the bar's height.
-        if (document.fonts) document.fonts.ready.then(measureTopBar);
-        let measureQueued;
-        window.addEventListener('resize', () => {
-            clearTimeout(measureQueued);
-            measureQueued = setTimeout(measureTopBar, 150);
-        });
-
         function updateTopBar() {
             scrollQueued = false;
             const currentScroll = window.pageYOffset;
+            const mobile = window.innerWidth <= 768;
+            updateActiveNav();
             const banner = document.getElementById('topBar');
 
             if (currentScroll > 140) {
@@ -1346,7 +1292,7 @@
                 banner.classList.remove('compact');
             }
 
-            if (window.innerWidth <= 768) {
+            if (mobile) {
                 if (currentScroll > 150 && currentScroll > lastScrollPosition) {
                     banner.classList.add('mobile-hidden');
                 } else if (currentScroll < 100 || currentScroll < lastScrollPosition) {
@@ -1354,6 +1300,7 @@
                 }
             }
 
+            document.getElementById('scrollTop').classList.toggle('visible', currentScroll > 400);
             lastScrollPosition = currentScroll;
         }
 
@@ -1375,7 +1322,7 @@
             // On phones the bar tucks away on the way down, so only leave room for it
             // when it will be on screen at the end.
             const barShown = window.innerWidth > 768 || y < window.pageYOffset;
-            const top = Math.max(0, y - (barShown ? compactBarHeight || bar.offsetHeight : 0) - 16);
+            const top = Math.max(0, y - (barShown ? visibleBarHeight(bar) : 0) - 16);
             const done = () => { jumpingToSection = false; clearTimeout(jumpTimer); window.removeEventListener('scrollend', done); };
             window.addEventListener('scrollend', done);
             clearTimeout(jumpTimer);
@@ -1406,25 +1353,6 @@
             requestAnimationFrame(updateTopBar);
         }, { passive: true });
 
-        // Title ripples into place letter by letter on load. Built in JS so the
-        // HTML keeps the plain heading text for search engines.
-        (function rippleTitle() {
-            const h1 = document.querySelector('.top-title .brand-name');
-            if (!h1 || window.matchMedia('(prefers-reduced-motion: reduce)').matches || window.matchMedia('(max-width: 768px)').matches) return;
-            const text = h1.textContent.trim();
-            h1.setAttribute('aria-label', text);
-            const wrap = document.createElement('span');
-            wrap.className = 'ripple-text';
-            wrap.setAttribute('aria-hidden', 'true');
-            Array.from(text).forEach((ch, i) => {
-                const s = document.createElement('span');
-                s.textContent = ch === ' ' ? '\u00A0' : ch;
-                                wrap.appendChild(s);
-            });
-            h1.textContent = '';
-            h1.appendChild(wrap);
-        })();
-
         // Highlight the nav link for whichever section is currently in view.
         // Driven by scroll position rather than IntersectionObserver so the
         // highlight tracks the section you're reading, not just entry/exit.
@@ -1443,18 +1371,7 @@
             navSpy.forEach(pair => pair.link.classList.toggle('active', pair === current));
         }
 
-        window.addEventListener('scroll', updateActiveNav);
-        updateActiveNav();
-
-        // Scroll to top visibility
-        window.addEventListener('scroll', () => {
-            const btn = document.getElementById('scrollTop');
-            if (window.pageYOffset > 400) {
-                btn.classList.add('visible');
-            } else {
-                btn.classList.remove('visible');
-            }
-        });
+        updateTopBar();
 
         // Initialize
         loadNotice();
