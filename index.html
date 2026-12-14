@@ -821,7 +821,7 @@
     <!-- Dynamic Rain Alert Banner -->
     <div id="rainAlertBanner">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6"/><path d="M8 14v6"/><path d="M12 16v6"/></svg>
-        High rain risk today in Didsbury. Check the WhatsApp group for session updates.
+        High chance of rain near the courts now. Check WhatsApp for session updates.
     </div>
 
     <header class="top-bar" id="topBar">
@@ -1103,8 +1103,10 @@
                 </div>
             </div>
             <p class="footer-sign">Hope to see you on the court soon.</p>
+            <p style="font-size: 0.8rem; margin-top: 12px;">Weather from <a style="color: inherit" href="https://open-meteo.com/en/docs/ukmo-api">Open-Meteo</a> · UK Met Office (<a style="color: inherit" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>) with automatic fallback</p>
         </div>
     </footer>
+    <script defer src="/court-weather.js"></script>
 
     <!-- Scroll to top button -->
     <button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top">↑</button>
@@ -1438,75 +1440,6 @@
         window.addEventListener('scroll', updateActiveNav);
         updateActiveNav();
 
-        // Weather fetch & Rain Alert logic
-        //
-        // The Open-Meteo call can fail outright, or come back with individual fields
-        // missing. Rather than print "N/A" placeholders, the panel hides whatever it
-        // cannot show and, when nothing usable is left, swaps the metric grid for a
-        // fallback note pointing at WhatsApp. The rain banner is only ever driven by a
-        // real rain figure, so a failed or partial fetch always clears it rather than
-        // leaving a stale warning on screen. That keeps the banner and card in sync.
-        const WEATHER_CODES = {
-            0: 'Clear', 1: 'Mostly clear', 2: 'Partly cloudy', 3: 'Overcast',
-            45: 'Foggy', 48: 'Foggy',
-            51: 'Light drizzle', 53: 'Drizzle', 55: 'Dense drizzle',
-            61: 'Light rain', 63: 'Rain', 65: 'Heavy rain',
-            71: 'Snow', 73: 'Snow', 75: 'Heavy snow',
-            80: 'Light showers', 81: 'Rain showers', 82: 'Heavy showers',
-            95: 'Thunderstorm'
-        };
-
-        const isNum = v => typeof v === 'number' && isFinite(v);
-
-        // With nothing to show, the hero chip says so plainly, and the rain banner is
-        // cleared because we have nothing to base a warning on.
-        function showWeatherUnavailable() {
-            document.getElementById('heroTemp').textContent = '';
-            document.getElementById('heroSep').style.display = 'none';
-            document.getElementById('heroConditions').textContent = 'Weather updating, check WhatsApp';
-            document.getElementById('rainAlertBanner').style.display = 'none';
-        }
-
-        async function getWeather() {
-            const banner = document.getElementById('rainAlertBanner');
-            try {
-                const response = await fetch('https://api.open-meteo.com/v1/forecast?latitude=53.41&longitude=-2.23&current=temperature_2m,weather_code,precipitation_probability&timezone=Europe/London');
-                if (!response.ok) throw new Error('HTTP ' + response.status);
-                const data = await response.json();
-                const cur = data && data.current ? data.current : {};
-
-                const hasTemp = isNum(cur.temperature_2m);
-                const hasCond = isNum(cur.weather_code) && WEATHER_CODES[cur.weather_code];
-                const hasRain = isNum(cur.precipitation_probability);
-
-                // Nothing usable came back, so treat it as unavailable.
-                if (!hasTemp && !hasCond && !hasRain) { showWeatherUnavailable(); return; }
-
-                const temp = hasTemp ? Math.round(cur.temperature_2m) + '°C' : null;
-                const condition = hasCond ? WEATHER_CODES[cur.weather_code] : null;
-                const rainProb = hasRain ? cur.precipitation_probability : null;
-                const rain = hasRain ? rainProb + '%' : null;
-
-                // Hero pill, built from whatever is available.
-                const heroTemp = document.getElementById('heroTemp');
-                const heroSep = document.getElementById('heroSep');
-                const heroConditions = document.getElementById('heroConditions');
-                heroTemp.textContent = hasTemp ? temp : '';
-                heroSep.style.display = hasTemp ? '' : 'none';
-                const parts = [];
-                if (hasCond) parts.push(condition);
-                if (hasRain) parts.push(rain + ' rain');
-                heroConditions.textContent = parts.length ? parts.join(' · ') : 'Weather updating';
-
-                // Rain banner only ever follows a real rain figure.
-                banner.style.display = (hasRain && rainProb >= 60) ? 'block' : 'none';
-
-            } catch (error) {
-                console.error('Weather fetch failed:', error);
-                showWeatherUnavailable();
-            }
-        }
-
         // Scroll to top visibility
         window.addEventListener('scroll', () => {
             const btn = document.getElementById('scrollTop');
@@ -1519,8 +1452,6 @@
 
         // Initialize
         loadNotice();
-        getWeather();
-        setInterval(getWeather, 600000); // Update every 10 minutes
 
         // Scroll Animation Observer
         const observerOptions = {

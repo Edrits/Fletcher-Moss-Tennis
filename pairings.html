@@ -520,7 +520,7 @@
 
     <div id="rainAlertBanner">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6"/><path d="M8 14v6"/><path d="M12 16v6"/></svg>
-        High rain risk today in Didsbury. Check the WhatsApp group for session updates.
+        High chance of rain near the courts now. Check WhatsApp for session updates.
     </div>
 
     <header class="top-bar" id="topBar">
@@ -724,8 +724,10 @@
                 </div>
             </div>
             <p style="margin-top: 25px; font-size: 0.9em; opacity: 0.5;">Hope to see you on the court soon.</p>
+            <p style="font-size: 0.8rem; margin-top: 12px;">Weather from <a style="color: inherit" href="https://open-meteo.com/en/docs/ukmo-api">Open-Meteo</a> · UK Met Office (<a style="color: inherit" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>) with automatic fallback</p>
         </div>
     </footer>
+    <script defer src="/court-weather.js"></script>
 
     <!-- Scroll to top button -->
     <button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top">↑</button>
@@ -1909,24 +1911,6 @@
             }
         });
 
-        // Weather fetch & Rain Alert logic matching home page
-        async function getWeather() {
-            try {
-                const response = await fetch('https://api.open-meteo.com/v1/forecast?latitude=53.41&longitude=-2.23&current=temperature_2m,weather_code,precipitation_probability&timezone=Europe/London');
-                const data = await response.json();
-                const rainProb = data.current.precipitation_probability || 0;
-
-                const banner = document.getElementById('rainAlertBanner');
-                if (rainProb >= 60) {
-                    banner.style.display = 'block';
-                } else {
-                    banner.style.display = 'none';
-                }
-            } catch (error) {
-                console.error('Weather fetch failed:', error);
-            }
-        }
-
         // Load the current shared session from the backend — the single source of truth for every visitor
         // Update visual active classes on configuration selectors
         function syncOptionButtons() {
@@ -2016,8 +2000,6 @@
 
         // Initialize on load
         loadCurrentSession();
-        getWeather();
-        setInterval(getWeather, 600000);
     </script>
 </body>
 </html>
