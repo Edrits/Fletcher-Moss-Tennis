@@ -17,122 +17,42 @@
 .court-hours > div { padding: .45rem 0; border-top: 1px solid #c8e6c9; }
 .court-hours small { display: block; font-size: .8rem; color: #454b41; margin-top: .25rem; }
 
-/* The original court lines, trees and pools of light stay visible underneath.
-   All colour adjustments sit behind the content. */
+/* Keep the original photo, scrim and club colours. One faint wash fades
+   towards the edges, with no stacked filters or continuous movement. */
 html[data-sky] {
-    --sky-wash: rgba(75,100,98,.12);
-    --sky-edge: #183e30;
-    --sky-paper: #f1f6ef;
-    --sky-glint: rgba(252,246,212,.11);
-    --sky-grade: saturate(.93);
-    --sun-x: 64%;
-    --sun-y: 8%;
-    --light-wash: transparent;
-    --light-grade: brightness(1);
-    --court-light: radial-gradient(ellipse 52% 55% at var(--sun-x) var(--sun-y), var(--sky-glint), transparent 90%),
-        linear-gradient(165deg, var(--light-wash), transparent 84%),
-        linear-gradient(150deg, var(--sky-wash), transparent 115%);
+    --sky-tone: 237, 223, 185;
+    --light-x: 60%;
+    --light-y: 10%;
+    --court-light: radial-gradient(ellipse 80% 85% at var(--light-x) var(--light-y),
+        rgba(var(--sky-tone), .07), transparent 90%);
 }
-html[data-sky="clear"] {
-    --sky-wash: rgba(217,169,74,.10);
-    --sky-edge: #294616;
-    --sky-glint: rgba(255,224,147,.26);
-    --sky-grade: saturate(1.09) contrast(1.04);
-    --sky-paper: #faf7ea;
-}
-html[data-sky="overcast"] {
-    --sky-grade: saturate(.74) contrast(.94);
-    --sky-wash: rgba(101,132,151,.22);
-    --sky-paper: #eff3f1;
-    --sky-glint: rgba(202,225,239,.12);
-    --sky-edge: #253f3a;
-}
-html[data-sky="mist"], html[data-sky="snow"] {
-    --sky-grade: saturate(.59) contrast(.83);
-    --sky-wash: rgba(212,229,223,.34);
-    --sky-glint: rgba(232,244,242,.2);
-    --sky-edge: #31514b;
-    --sky-paper: #f4f7f7;
-}
-html[data-sky="snow"] { --sky-grade: saturate(.42) brightness(1.13); }
-html[data-sky="rain"], html[data-sky="storm"] {
-    --sky-grade: saturate(.72) contrast(1.13) brightness(.88);
-    --sky-wash: rgba(34,81,109,.36);
-    --sky-glint: rgba(173,215,235,.21);
-    --sky-edge: #153746;
-    --sky-paper: #edf4f6;
-}
-html[data-sky="storm"] { --sky-wash: rgba(28,36,72,.52); --sky-edge: #1c3040; }
-html[data-light="dawn"] {
-    --sun-x: 14%; --sun-y: 19%;
-    --light-wash: rgba(235,187,167,.18);
-    --light-grade: brightness(.94);
-}
-html[data-light="dusk"] {
-    --sun-x: 86%; --sun-y: 24%;
-    --light-wash: rgba(119,84,112,.27);
-    --light-grade: brightness(.86);
-}
-html[data-sky="clear"]:is([data-light="dusk"],[data-light="dawn"]) {
-    --sky-glint: rgba(255,186,105,.39);
-}
+html[data-sky="clear"] { --sky-tone: 255, 203, 110; }
+html[data-sky="overcast"] { --sky-tone: 150, 174, 187; }
+html[data-sky="mist"], html[data-sky="snow"] { --sky-tone: 211, 224, 219; }
+html[data-sky="rain"] { --sky-tone: 75, 130, 160; }
+html[data-sky="storm"] { --sky-tone: 50, 76, 103; }
+html[data-light="dawn"] { --light-x: 18%; --light-y: 25%; }
+html[data-light="dusk"] { --light-x: 82%; --light-y: 25%; }
 html[data-light="night"] {
-    --light-wash: rgba(6,24,53,.53);
-    --light-grade: saturate(.8) brightness(.74) contrast(1.1);
-    --sun-x: 53%; --sun-y: 0%;
-    --sky-glint: rgba(220,239,234,.18);
-    --sky-edge: #102935;
+    --light-x: 50%;
+    --light-y: 20%;
+    --sky-tone: 16, 41, 61;
 }
-html[data-sky] .hero-bg { filter: var(--sky-grade) var(--light-grade); }
-.hero-bg::before, .hero-bg::after {
+html[data-light="night"][data-sky="rain"],
+html[data-light="night"][data-sky="storm"] { --sky-tone: 22, 60, 84; }
+html[data-sky] .hero-bg::before {
     content: '';
     position: absolute;
     inset: 0;
     pointer-events: none;
-    opacity: 0;
-}
-html[data-sky] .hero-bg::before { background: var(--court-light); opacity: 1; }
-/* Gently pool the existing floodlights along the baselines. */
-html[data-light="night"] .hero-bg::after {
-    background: radial-gradient(ellipse 30% 42% at 51% 96%, rgba(218,239,223,.19), transparent),
-                radial-gradient(ellipse 27% 38% at 29% 0%, rgba(211,231,216,.15), transparent);
-    opacity: 1;
-}
-html[data-sky="rain"] .hero-bg::after, html[data-sky="storm"] .hero-bg::after {
-    background: linear-gradient(111deg, transparent 14%, rgba(201,233,248,.10) 27%, transparent 41%,
-        transparent 61%, rgba(204,233,245,.08) 72%, transparent 83%);
-    opacity: 1;
-}
-html[data-sky="broken"] .hero-bg::after {
-    background: radial-gradient(ellipse 34% 54% at 28% 36%, rgba(9,37,32,.24), transparent),
-                radial-gradient(ellipse 42% 34% at 73% 82%, rgba(10,37,28,.19), transparent);
-    opacity: 1;
-}
-html[data-sky] .hero-scrim {
-    background: linear-gradient(180deg,rgba(9,29,22,.24),rgba(8,28,21,.58) 55%,rgba(8,28,21,.68));
-}
-html[data-sky] .weather-pill { background-color: rgba(10,27,24,.42); }
-html[data-sky] .weather-pill:hover { background-color: rgba(10,27,24,.57); }
-html[data-sky] .court-outlook { background-color: var(--sky-paper); }
-html[data-sky] .top-bar:not(.compact), html[data-sky] footer {
-    --gradient-band-green: linear-gradient(155deg, var(--sky-edge), #294a22 82%, #355d26);
+    background: var(--court-light);
 }
 html[data-sky][data-court-page] body {
-    background-image: linear-gradient(180deg, rgba(12,35,22,.30), rgba(12,35,22,.55)),
+    background-image: linear-gradient(180deg, rgba(21,43,12,.3), rgba(21,43,12,.55)),
         var(--court-light), url('courts-drone-aerial.jpg');
 }
-@media (prefers-reduced-motion: no-preference) {
-    .hero-bg { transition: filter 1.8s ease; }
-    .hero-bg::before, .hero-bg::after { transition: opacity 1.8s ease; }
-    html[data-sky="broken"][data-light="day"] .hero-bg::after {
-        animation: passing-shade 26s ease-in-out alternate infinite;
-    }
-    html[data-sky="rain"] .hero-bg::after { animation: wet-court 12s ease-in-out alternate infinite; }
-}
-@keyframes passing-shade { from { transform: translateX(-10%); } to { transform: translateX(12%); } }
-@keyframes wet-court { from { opacity: .38; } to { opacity: 1; } }
 @supports not (inset: 0) {
-    .hero-bg, .hero-scrim, .hero-content, .hero-bg::before, .hero-bg::after {
+    .hero-bg, .hero-scrim, .hero-content, .hero-bg::before {
         top: 0; right: 0; bottom: 0; left: 0;
     }
 }
