@@ -26,9 +26,9 @@ async function fixture(date, dataset={}, missing=false) {
     }));
     const summary = {}, list = { replaceChildren(){}, append(){} };
     const panel = {dataset, querySelector:s=>s==='summary'?summary:list, addEventListener(){}};
-    const document = {getElementById:id=>id==='courtOutlook'?panel:{style:{}}, createElement:()=>({})};
+    const document = {documentElement:{dataset:{}},querySelector:()=>null,addEventListener(){},getElementById:id=>id==='courtOutlook'?panel:{style:{}}, createElement:()=>({})};
     vm.runInNewContext(readFileSync(new URL('../court-weather.js', import.meta.url),'utf8'), {
-        document, Date:{now:()=>now}, setInterval(){}, AbortSignal,
+        document, Date:{now:()=>now}, setInterval(){}, AbortController, setTimeout, clearTimeout,
         fetch:async()=>({ok:true,json:async()=>({checked:now,hours:missing?[]:hours})})
     });
     await new Promise(resolve=>setImmediate(resolve));
@@ -69,4 +69,26 @@ test('DataHub has priority, missing hours use UKMO, upstream failures never impl
     failed=true;
     await handler({method:'GET'},res);
     assert.equal(res.code,503);
+});
+
+test('the court lighting follows local daylight and current weather, even without an outlook panel', async () => {
+    const script = readFileSync(new URL('../court-weather.js', import.meta.url),'utf8');
+    async function scene(iso, code) {
+        const time = Date.parse(iso);
+        const dataset = {};
+        const document = { documentElement: { dataset }, getElementById:()=>null, querySelector:()=>null, addEventListener(){} };
+        class Clock extends Date { static now() { return time; } }
+        vm.runInNewContext(script, { document, Date:Clock, AbortController, setTimeout, clearTimeout, setInterval(){},
+            fetch:async()=>({ok:true,json:async()=>({checked:time,hours:[],current:{weather_code:code,precipitation_probability:90}})}) });
+        await new Promise(resolve=>setImmediate(resolve));
+        return dataset;
+    }
+    assert.deepEqual(await scene('2026-12-14T21:00Z',3),{light:'night',sky:'overcast'});
+    assert.deepEqual(await scene('2026-06-21T18:00Z',0),{light:'day',sky:'clear'});
+    assert.deepEqual(await scene('2026-12-14T08:10Z',45),{light:'dawn',sky:'mist'});
+    assert.deepEqual(await scene('2026-12-14T15:50Z',61),{light:'dusk',sky:'rain'});
+    assert.deepEqual(await scene('2026-12-14T15:50Z',null),{});
+    for (const [code,name] of [[2,'broken'],[82,'rain'],[71,'snow'],[95,'storm']]) {
+        assert.equal((await scene('2026-06-21T13:00Z',code)).sky,name);
+    }
 });
