@@ -155,6 +155,9 @@
         clearTimeout(limit);
         const cur = forecast?.current || {};
         setAtmosphere(cur.weather_code, Date.now());
+        if (document.querySelector('main .slots')) {
+            document.dispatchEvent(new CustomEvent('clubforecast', {detail: forecast}));
+        }
         if (!panel) return;
         renderSession();
         const temp = cur.temperature_2m == null ? '' : Math.round(cur.temperature_2m) + '°C';
