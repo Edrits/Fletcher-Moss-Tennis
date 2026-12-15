@@ -1882,7 +1882,13 @@
         // server's; this only has to be close enough to lay the panel out against.
         function mockShareText() {
             if (!mockStore || !mockStore.date) return null;
-            return 'Sign-up for ' + (mockStore.label || 'the next session') + '.\n\n' +
+            const opening = new Date(mockStore.opensAt);
+            const when = new Intl.DateTimeFormat('en-GB', {
+                  timeZone: 'Europe/London', weekday: 'long', day: 'numeric', month: 'short',
+                  hour: 'numeric', minute: '2-digit', hour12: true
+                }).format(opening);
+            return 'Sign-up for ' + (mockStore.label || 'the next session') + '.\n' +
+                   'Sign-up goes live on ' + when + '.\n\n' +
                    'https://www.fletchermoss-socialtennisclub.co.uk/signup.html\n\n' +
                    'Code: ' + mockStore.pin + '\n\n' +
                    'Places go in the order people tap. The code only works for this session.';

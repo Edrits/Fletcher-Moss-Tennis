@@ -192,19 +192,19 @@ export function validatePin(raw) {
 // 404 in production. The server therefore hands the finished text to the page.
 export const SIGNUP_URL = 'https://www.fletchermoss-socialtennisclub.co.uk/signup.html';
 
-// The text the organiser copies and pastes into the group. Plain, and short enough to read
-// on a phone without expanding it.
-//
-// It deliberately states NO opening time. The club opens sign-up when it suits, sometimes
-// earlier or later than planned, and a correction to `opensAt` after this message has
-// already been sent cannot reach a message already sitting in the group's history, so a
-// promised time was as often stale as it was right. The message just points people at the
-// page with the code; the page's own countdown is the one place the time can never go out
-// of date, because it re-reads `opensAt` on every load. The session label is kept because
-// that is when the game is played, which is fixed, not when sign-up opens.
-export function shareMessage({ label, pin, url = SIGNUP_URL } = {}) {
+// Use the saved opening instant so custom times and British Summer Time are reflected.
+export function shareMessage({ label, pin, opensAt, url = SIGNUP_URL } = {}) {
   const session = label || 'the next session';
-  const lines = [`Sign-up for ${session}.`, '', url];
+  const lines = [`Sign-up for ${session}.`];
+  const opening = opensAt && new Date(opensAt);
+  if (opening && Number.isFinite(opening.getTime())) {
+    const when = new Intl.DateTimeFormat('en-GB', {
+      timeZone: CLUB_TZ, weekday: 'long', day: 'numeric', month: 'short',
+      hour: 'numeric', minute: '2-digit', hour12: true
+    }).format(opening);
+    lines.push(`Sign-up goes live on ${when}.`);
+  }
+  lines.push('', url);
   if (pin) lines.push('', `Code: ${pin}`);
   lines.push('', 'Places go in the order people tap. The code only works for this session.');
   return lines.join('\n');

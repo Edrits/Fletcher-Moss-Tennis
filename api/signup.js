@@ -358,7 +358,7 @@ function organiserExtras(meta) {
   if (!meta || !meta.date) return { pin: null, shareText: null };
   return {
     pin: meta.pin || null,
-    shareText: shareMessage({ label: meta.label, pin: meta.pin })
+    shareText: shareMessage({ label: meta.label, pin: meta.pin, opensAt: meta.opensAt })
   };
 }
 
