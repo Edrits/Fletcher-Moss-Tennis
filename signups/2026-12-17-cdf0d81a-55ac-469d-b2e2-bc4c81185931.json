@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-17",
+  "label": "Thursday 6:00 to 8:00 PM",
+  "capacity": {
+    "main": 16,
+    "subs": 2,
+    "waitlist": 10
+  },
+  "archiveId": "cdf0d81a-55ac-469d-b2e2-bc4c81185931",
+  "archivedAt": "2026-12-15T18:22:02.397Z",
+  "players": [
+    {
+      "position": 1,
+      "name": "Ryan",
+      "at": "2026-12-15T18:13:08.607Z"
+    }
+  ]
+}
