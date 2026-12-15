@@ -1,0 +1,167 @@
+/* Shared surface and court markings for the three player pages. */
+.club-tool {
+  --green-600: #226247;
+  --green-500: #418260;
+  --green-100: #dcead4;
+  --green-50: #edf4e6;
+  --paper-100: #e8efe0;
+  --radius-xl: 6px;
+  --radius-lg: 5px;
+  --radius-md: 4px;
+  --radius-sm: 3px;
+  --shadow-md: 0 0 0 1px #cedbc9;
+  --shadow-sm: 0 0 0 1px #cedbc9;
+  --shadow-xs: none;
+}
+.club-tool .main-container {
+  margin-top: clamp(20px,3vw,46px);
+  margin-bottom: clamp(46px,6vw,90px);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.club-tool .play-heading, .club-tool .league-hero {
+  position: relative;
+  color: var(--chalk);
+  background-color: var(--field);
+  border-radius: 6px 6px 0 0;
+}
+.play-heading::before, .league-hero::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  left: 13px; right: 13px; top: 0; bottom: 0;
+  border-left: 1px solid #edf7d943;
+  border-right: 1px solid #edf7d943;
+}
+.club-tool .play-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  gap: 8px;
+  margin: calc(-1 * var(--gutter)) calc(-1 * var(--gutter)) 0;
+  padding: 26px 32px;
+  background-image: linear-gradient(transparent 12px,#edf7d943 12px 13px,transparent 13px);
+}
+.club-tool .play-heading h1 {
+  font-size: clamp(1.7rem,5vw,2.65rem);
+  line-height: 1.15;
+  color: inherit;
+}
+.play-heading a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--citron);
+  font-size: .95rem;
+  font-weight: bold;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.play-heading a span {margin-left: 7px; font-size: 1.2em}
+.play-heading a:hover {text-decoration: underline; text-underline-offset: 4px}
+.signup .main-container, .pairings .main-container {
+  --gutter: 28px;
+  padding: var(--gutter);
+}
+.club-tool .court-outlook {
+  margin: 0 calc(-1 * var(--gutter)) 22px;
+  max-width: none;
+  padding: 0 32px;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: #dcead4;
+  color: var(--pine);
+}
+.court-outlook summary {padding: 14px 0; font-variant-numeric: tabular-nums}
+.club-tool .court-outlook[open] {padding-bottom: 18px}
+.club-tool .court-outlook a {color: var(--green-700)}
+.club-tool .main-container :focus-visible {outline: 3px solid #bd681d; outline-offset: 2px}
+.club-tool .big-btn:hover:not(:disabled), .club-tool .generate-btn:hover {transform: none}
+.club-tool .main-container .card:last-child {margin-bottom: 0}
+/* Sign-up sheet */
+.signup .session-top h3, .signup .list-head h3, .pairings #locked-empty h3,
+.singles-league .mc-head h2, .singles-league #result-heading {
+  font-family: Lora,Georgia,serif;
+  font-weight: 400;
+  letter-spacing: -.035em;
+}
+.signup .session-top h3 {font-size: clamp(1.45rem,4vw,1.9rem)}
+.signup .list-head h3, .pairings #locked-empty h3 {font-size: 1.45rem}
+.signup .kicker-sm, .signup .cd-label {
+  font-size: .73rem;
+  text-transform: uppercase;
+  letter-spacing: .105em;
+}
+.signup .session-top {flex-wrap: wrap}
+.signup .countdown-box {background: #dcead4; border: 1px solid #c3d8bd}
+.signup .cd-value {font-weight: 400; letter-spacing: -.04em}
+.signup .field-hint, .signup .capacity-note {font-size: .85rem}
+.signup .entry-list {gap: 0}
+.signup .entry:not(.mine):not(.is-sub):not(.is-wait) {
+  background: transparent;
+  border: none;
+  border-top: 1px solid #dce5d7;
+  border-radius: 0;
+}
+.signup .entry .pos-badge {color: var(--green-700); padding-right: 10px; border-right: 1px solid var(--line)}
+.signup .entry .entry-name {font-size: .95rem}
+.signup .entry-tag.organiser {white-space: normal}
+/* Preserve the existing court drawings, coloured teams and drag targets. */
+.pairings .tabs, .singles-league .mc-tabs {
+  background: #e0ebd9;
+  border: 1px solid #c0d1bb;
+  box-shadow: none;
+}
+.pairings .tab, .singles-league .mc-tab {min-height: 44px; color: var(--pine)}
+.pairings .tab.active, .singles-league .mc-tab[aria-selected="true"] {
+  background: var(--pine);
+  color: var(--chalk);
+  box-shadow: none;
+}
+.pairings #locked-empty .card {padding: 30px 18px}
+.pairings #locked-empty p {max-width: 38ch; margin: 10px auto}
+.pairings #locked-empty button {width: auto; padding: 12px 20px; font-size: .95rem}
+/* Singles cup and match centre */
+.club-tool .league-hero {
+  background-image: radial-gradient(ellipse at 78% 55%,#376c4e 0,transparent 45%),
+                    linear-gradient(transparent 10px,#edf7d943 10px 11px,transparent 11px);
+}
+.singles-league .league-hero .kicker {color: var(--citron)}
+.singles-league .hero-admin {background: transparent; color: var(--chalk)}
+.singles-league .league-hero .league-intro {color: #e1eedb}
+.singles-league .league-hero .btn {background: var(--citron); border-radius: 3px}
+.singles-league .league-hero .btn:hover {background: var(--chalk)}
+.singles-league .mc-tabs {flex-wrap: wrap}
+.singles-league .mc-table {font-variant-numeric: tabular-nums}
+.singles-league .booking-toggle {background: #dcead4; color: var(--pine)}
+.singles-league .booking-toggle:hover {background: #cfdfc5}
+.singles-league .mc-head h2, .singles-league #result-heading {font-size: clamp(1.9rem,4vw,2.45rem)}
+@media(max-width:768px) {
+  .signup .main-container, .pairings .main-container {--gutter: 12px; margin: 16px 12px 44px; padding-bottom: 16px}
+  .club-tool .play-heading {padding: 16px 22px 10px}
+  .club-tool .play-heading h1 {font-size: clamp(1.45rem,7.1vw,2rem)}
+  .club-tool .play-heading a {font-size: .875rem}
+  .club-tool .court-outlook {padding-left: 22px; padding-right: 22px; margin-bottom: 15px}
+  .play-heading::before, .league-hero::before {left: 9px; right: 9px}
+  .singles-league .league-hero {padding-top: 28px; background-position: center}
+  .singles-league .hero-admin {right: 16px; top: 15px; min-height: 42px; padding: 6px 9px}
+  .singles-league .league-hero .kicker {margin-bottom: 16px; font-size: .73rem}
+  .singles-league .league-hero h1 {font-size: clamp(1.52rem,7.2vw,2rem)}
+  .signup .session-top {gap: 7px}
+  .signup .entry {padding: 9px 4px}
+  .signup .entry .entry-tag {font-size: .72rem; padding: 3px 6px}
+}
+@supports not (inset:0) {
+  .league-actions > a {margin: 0 15px 8px 0}
+  .signup .entry > * {margin-right: 8px}
+}
+@supports not (aspect-ratio: 2 / 1) {
+  .pairings .court-inner::before {content:""; display:block; padding-top:49.505%}
+  .pairings .court-lines {left:0; top:0}
+}
+.singles-league .mc-tabs[hidden], .singles-league .mc-tabs:empty {display:none}
+.singles-league .mc-table th {color: var(--pine); border-bottom: 1px solid var(--line)}
+.singles-league .mc-table td:last-child {color: var(--green-700)}
+.singles-league .mc-table tbody tr:hover {background: var(--green-50)}

@@ -357,9 +357,10 @@
     </style>
     <link rel="stylesheet" href="/court-weather.css">
 <link rel="stylesheet" href="/club/style.css">
+<link rel="stylesheet" href="/club/play.css">
 <script defer src="/club/menu.js"></script>
 </head>
-<body id="top" class="club-tool">
+<body id="top" class="club-tool pairings">
 
     <div id="rainAlertBanner">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6"/><path d="M8 14v6"/><path d="M12 16v6"/></svg>
@@ -381,12 +382,11 @@
 <div class="actions"><a class="btn" href="/signup.html">Sign up</a><button class="menu" aria-label="Open menu" aria-controls="nav" aria-expanded="false"></button></div></div></header><div class="shade" aria-hidden="true"></div>
 </div>
 
-    <div class="main-container">
-
-        <div class="section-heading">
+    <main class="main-container">
+        <div class="section-heading play-heading">
             <h1>Court pairings</h1>
+            <a href="/signup.html">Sign up <span aria-hidden="true">→</span></a>
         </div>
-
         <details class="court-outlook" id="courtOutlook">
             <summary>Checking session weather…</summary>
             <div class="court-hours"></div>
@@ -504,12 +504,12 @@
         <div id="locked-empty" style="display:none;">
             <div class="card" style="text-align:center;">
                 <h3>No pairings published yet</h3>
-                <p style="margin-bottom:18px;">Unlock with the admin password to set up today's courts.</p>
-                <button class="generate-btn" style="margin-top:0" onclick="unlockEditing()">Unlock to edit</button>
+                <p style="margin-bottom:18px;">Check back here for your court and who you’re playing with.</p>
+                <button class="generate-btn" style="margin-top:0" onclick="unlockEditing()">Organiser sign-in</button>
             </div>
         </div>
 
-    </div>
+    </main>
 
     <div class="fm"><footer><div class="shell"><div class="foot"><a class="seal" href="#top"><img src="/club/club-badge.webp" width="1024" height="1024" alt="Fletcher Moss Social Tennis Club"></a><div class="actions"><a href="/signup.html">Sign up</a><a href="/pairings.html">Pairings</a><a href="/singles-league.html">Singles league</a><a href="#top">Back to top</a></div><a href="https://mcractive.com/"><img src="/MCRactive_Portrait_Logo.jpg" class="partner" alt="MCRactive"></a></div><div class="byline"><span>Weather © Crown copyright, Met Office via <a href="https://open-meteo.com/en/docs/ukmo-api">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></span><a href="https://www.metoffice.gov.uk/weather/forecast/gcqrv6br3">Full Met Office forecast</a></div></div></footer></div>
     <script defer src="/court-weather.js"></script>
