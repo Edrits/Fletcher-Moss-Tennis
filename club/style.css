@@ -107,7 +107,7 @@ html{--pine:#103e30;--field:#104735;--chalk:#f8f9f1;--line:#b4c5b5;--citron:#e3f
 .fm .foot .actions{flex-wrap:wrap}
 .fm .byline{font-size:.8rem;color:#d3e1d1;border-top:1px solid #ffffff45;margin-top:32px;padding-top:20px;flex-wrap:wrap}
 @media(max-width:1080px){.fm nav{display:none}
-.fm nav.open{display:flex;position:absolute;top:100%;right:0;bottom:auto;left:100%;flex-direction:column;background:var(--chalk);padding:18px 20px 32px;box-shadow:0 10px 20px #18302522}
+.fm nav.open{display:flex;position:absolute;top:100%;right:0;bottom:auto;left:0;flex-direction:column;background:var(--chalk);padding:18px 20px 32px;box-shadow:0 10px 20px #18302522}
 .fm .menu{display:block;font-weight:bold}
 .fm .intro .actions{gap:14px}
 .fm .intro{padding-left:5vw;padding-right:2vw}
