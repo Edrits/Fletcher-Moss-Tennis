@@ -219,11 +219,16 @@
         /* Drag & drop to rearrange players */
         /* pan-y: a finger on a name still scrolls the page. Dragging needs a press and hold first. */
         .pp[data-loc], .sitting-pill[data-loc] { touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; }
-        .drag-armed { transform: scale(1.06); box-shadow: 0 6px 16px rgba(20,40,10,.25); transition: transform .12s, box-shadow .12s; }
         .pp[data-loc]:active, .sitting-pill[data-loc]:active { cursor: grabbing; }
-        .drag-ghost { position: fixed; z-index: 2000; pointer-events: none; opacity: .95; transform: translate(-50%,-50%) rotate(-2deg); box-shadow: var(--shadow-lg); }
-        .drop-target { outline: 3px dashed var(--green-600); outline-offset: 2px; border-radius: var(--radius-sm); }
-        .drag-source { opacity: .32; }
+        .drag-ghost {
+            position: fixed; top: 0; left: 0; z-index: 2000; pointer-events: none;
+            will-change: transform; background: var(--pine); color: var(--chalk);
+            box-shadow: 0 5px 14px rgba(10,40,30,.22);
+            display: grid; align-items: center; text-align: center;
+            white-space: nowrap; overflow: hidden; padding: 0 3px;
+        }
+        .drop-target { outline: 3px solid var(--green-600); outline-offset: 2px; }
+        .drag-source { opacity: .38; }
         .drag-hint { font-size: 11.5px; color: var(--green-700); font-weight: 600; margin-bottom: 14px; display: flex; align-items: center; gap: 6px; background: var(--green-50); border: 1px solid var(--green-300); border-radius: var(--radius-sm); padding: 8px 12px; }
         .drag-hint.view { color: var(--ink-500); background: var(--paper-100); border-color: var(--border-subtle); }
         /* In view mode, player cards are read-only — no drag/rename affordances */
@@ -1537,134 +1542,171 @@
         // meant to scroll. A touch drag now needs a short press and hold. Moving the finger
         // before then is a scroll. A mouse drags straight away as before.
         const HOLD_MS = 350;
-        const HOLD_SLOP = 10;        // px a finger may wander during the hold
+        const HOLD_SLOP = 10;
+        const DRAG_EDGE = 90;
+        const DRAG_SPEED = 875; // pixels per second at the edge, independent of refresh rate
 
         function onDragStart(e) {
-            if (!editMode || saving) return;                     // view-only, or a save in flight
-            if (e.button && e.button !== 0) return;              // left button / touch only
-            const el = e.target.closest('[data-loc]');
+            if (drag) { endDrag(false); return; }
+            if (!editMode || saving || !e.isPrimary || e.button !== 0) return;
+            const el = e.target.closest('#game-screen [data-loc]');
             if (!el) return;
-            if (drag) endDrag(false);                            // never leave an earlier drag half-finished
-            const touch = e.pointerType !== 'mouse';
-            drag = {
-                el, loc: el.getAttribute('data-loc'),
-                startX: e.clientX, startY: e.clientY,
-                x: e.clientX, y: e.clientY,
-                moved: false, ghost: null, over: null, timer: null,
-                armed: !touch, hold: null
+            const d = drag = {
+                el, loc: el.dataset.loc, pointer: e.pointerId, touch: e.pointerType !== 'mouse',
+                startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY,
+                moved: false, ghost: null, over: null, hold: null, frame: null,
+                lastTime: null, remainder: 0, game: activeGame
             };
-            if (touch) {
-                drag.hold = setTimeout(() => {
-                    if (!drag) return;
-                    drag.armed = true;
-                    drag.el.classList.add('drag-armed');
+            if (d.touch) {
+                d.hold = setTimeout(() => {
+                    if (drag !== d) return;
+                    if (!canDrag(d)) { endDrag(false); return; }
+                    liftName(d);
                     if (navigator.vibrate) navigator.vibrate(12);
                 }, HOLD_MS);
             }
             document.addEventListener('pointermove', onDragMove);
             document.addEventListener('pointerup', onDragUp);
-            // A touch drag can be taken away from us at any point: a second finger, an
-            // incoming call, the browser claiming the gesture. Without pointercancel the
-            // ghost is left floating on screen with nothing able to clear it.
             document.addEventListener('pointercancel', onDragCancel);
+            window.addEventListener('blur', onDragCancel);
+            document.addEventListener('visibilitychange', onDragCancel);
+        }
+
+        function canDrag(d) {
+            return editMode && !saving && d.el.isConnected && activeGame === d.game;
+        }
+
+        function liftName(d) {
+            const r = d.el.getBoundingClientRect();
+            const style = getComputedStyle(d.el);
+            const ghost = document.createElement('div');
+            ghost.className = 'drag-ghost';
+            ghost.setAttribute('aria-hidden', 'true');
+            ghost.textContent = d.el.textContent;
+            Object.assign(ghost.style, {
+                width: r.width + 'px', height: r.height + 'px',
+                fontSize: style.fontSize, fontWeight: style.fontWeight,
+                borderRadius: style.borderRadius
+            });
+            d.ghost = ghost;
+            d.width = r.width;
+            d.height = r.height;
+            d.offsetX = d.touch ? r.width / 2 : d.startX - r.left;
+            d.offsetY = d.touch ? r.height + 14 : d.startY - r.top;
+            d.header = document.querySelector('header');
+            positionName(d);
+            document.body.appendChild(ghost);
+            d.el.classList.add('drag-source');
+        }
+
+        function positionName(d) {
+            const x = Math.max(0, Math.min(window.innerWidth - d.width, d.x - d.offsetX));
+            const y = Math.max(0, d.y - d.offsetY);
+            d.ghost.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
         }
 
         function onDragMove(e) {
-            if (!drag) return;
-            if (!drag.armed) {
-                // Still inside the hold: moving means the finger is scrolling, so let it go.
-                if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > HOLD_SLOP) endDrag(false);
-                return;
+            const d = drag;
+            if (!d || e.pointerId !== d.pointer) return;
+            d.x = e.clientX;
+            d.y = e.clientY;
+            if (!d.ghost) {
+                const distance = Math.hypot(d.x - d.startX, d.y - d.startY);
+                if (d.touch) {
+                    if (distance > HOLD_SLOP) endDrag(false);
+                    return;
+                }
+                if (distance < 8) return;
+                liftName(d);
             }
-            drag.x = e.clientX; drag.y = e.clientY;
-            if (!drag.moved) {
-                if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) < 8) return;
-                drag.moved = true;
-                const r = drag.el.getBoundingClientRect();
-                const ghost = drag.el.cloneNode(true);
-                ghost.classList.add('drag-ghost');
-                ghost.removeAttribute('data-loc');
-                ghost.style.width = r.width + 'px';
-                document.body.appendChild(ghost);
-                drag.ghost = ghost;
-                drag.el.classList.add('drag-source');
-                drag.timer = setInterval(autoScrollTick, 16);
-            }
-            drag.ghost.style.left = drag.x + 'px';
-            drag.ghost.style.top = drag.y + 'px';
-            updateDropTarget();
+            d.moved = true;
+            if (d.frame === null) d.frame = requestAnimationFrame(dragFrame);
         }
 
-        function updateDropTarget() {
-            if (!drag || !drag.ghost) return;
-            drag.ghost.style.display = 'none';
-            const under = document.elementFromPoint(drag.x, drag.y);
-            drag.ghost.style.display = '';
-            const target = under && under.closest('[data-loc]');
-            const valid = target && target !== drag.el ? target : null;
-            if (valid !== drag.over) {
-                if (drag.over) drag.over.classList.remove('drop-target');
-                drag.over = valid;
-                if (valid) valid.classList.add('drop-target');
+        function updateDropTarget(d) {
+            // The floating name ignores pointer events, so hit-test directly under the finger.
+            const target = document.elementFromPoint(d.x, d.y)?.closest('#game-screen [data-loc]');
+            const valid = target && target !== d.el ? target : null;
+            if (valid === d.over) return;
+            d.over?.classList.remove('drop-target');
+            d.over = valid;
+            valid?.classList.add('drop-target');
+        }
+
+        function dragFrame(now) {
+            const d = drag;
+            if (!d) return;
+            d.frame = null;
+            if (!canDrag(d)) { endDrag(false); return; }
+            const top = Math.max(0, d.header.getBoundingClientRect().bottom);
+            const edge = Math.min(DRAG_EDGE, (window.innerHeight - top) / 3);
+            const direction = edge > 0
+                ? Math.max(0, 1 - (window.innerHeight - d.y) / edge) - Math.max(0, 1 - (d.y - top) / edge)
+                : 0;
+            if (direction) {
+                const dt = d.lastTime === null ? 0 : Math.min(32, now - d.lastTime);
+                d.lastTime = now;
+                const amount = d.remainder + Math.sign(direction) * Math.min(1, direction ** 2) * DRAG_SPEED * dt / 1000;
+                const dy = Math.trunc(amount);
+                d.remainder = amount - dy;
+                if (dy) window.scrollBy({top: dy, behavior: 'instant'});
+                d.frame = requestAnimationFrame(dragFrame);
+            } else {
+                d.lastTime = null;
+                d.remainder = 0;
             }
+            updateDropTarget(d);
+            positionName(d);
         }
 
-        // Hold a name near the top or bottom of the screen and the page scrolls under it,
-        // so a player can be dragged from the top of the list all the way down to court 4
-        // on a phone without having to let go.
-        const DRAG_EDGE = 90;        // px from the viewport edge where scrolling kicks in
-        const DRAG_SPEED = 14;       // px per tick at the very edge, easing off inwards
-
-        // Driven by setInterval rather than requestAnimationFrame: the drag already ends on
-        // pointerup/pointercancel, so there is no long-lived timer to leak, and a plain
-        // interval behaves the same whether or not the page is painting frames.
-        function autoScrollTick() {
-            if (!drag || !drag.moved) return;
-            const h = window.innerHeight;
-            let dy = 0;
-            if (drag.y < DRAG_EDGE) dy = -DRAG_SPEED * (1 - drag.y / DRAG_EDGE);
-            else if (drag.y > h - DRAG_EDGE) dy = DRAG_SPEED * (1 - (h - drag.y) / DRAG_EDGE);
-            if (!dy) return;
-            const before = window.scrollY;
-            // 'instant' matters: the page sets scroll-behavior:smooth, which would
-            // otherwise queue an animation every tick and barely move at all.
-            window.scrollBy({ top: dy, behavior: 'instant' });
-            // The thumb has not moved but the page under it has, so the slot the name is
-            // hovering over has changed.
-            if (window.scrollY !== before) updateDropTarget();
+        function onDragUp(e) {
+            const d = drag;
+            if (!d || e.pointerId !== d.pointer) return;
+            // A quick release can arrive before the next paint. Use the actual release point.
+            if (d.ghost && d.moved && canDrag(d)) {
+                d.x = e.clientX;
+                d.y = e.clientY;
+                updateDropTarget(d);
+                endDrag(true);
+            } else endDrag(false);
         }
 
-        function onDragUp() { endDrag(true); }
-        function onDragCancel() { endDrag(false); }
+        function onDragCancel(e) {
+            if (drag && (e.pointerId == null || e.pointerId === drag.pointer)) endDrag(false);
+        }
 
         function endDrag(commit) {
+            const d = drag;
+            if (!d) return;
+            drag = null;
+            clearTimeout(d.hold);
+            if (d.frame !== null) cancelAnimationFrame(d.frame);
             document.removeEventListener('pointermove', onDragMove);
             document.removeEventListener('pointerup', onDragUp);
             document.removeEventListener('pointercancel', onDragCancel);
-            const d = drag; drag = null;
-            if (!d) return;
-            if (d.timer) clearInterval(d.timer);
-            clearTimeout(d.hold);
-            d.el.classList.remove('drag-armed');
-            // Sweep the document rather than only this drag's own nodes, so any ghost
-            // orphaned by an earlier interrupted drag gets cleared too.
-            document.querySelectorAll('.drag-ghost').forEach(g => g.remove());
-            document.querySelectorAll('.drop-target').forEach(el => el.classList.remove('drop-target'));
-            document.querySelectorAll('.drag-source').forEach(el => el.classList.remove('drag-source'));
-            if (d.moved || (d.armed && d.hold)) {
-                // Swallow the click that follows a drag (or a press and hold) so it doesn't
-                // also trigger rename
-                const swallow = ev => { ev.stopPropagation(); ev.preventDefault(); };
-                document.addEventListener('click', swallow, { capture: true, once: true });
-                setTimeout(() => document.removeEventListener('click', swallow, { capture: true }), 350);
-                if (commit && d.over) swapSlots(d.loc, d.over.getAttribute('data-loc'));
-            }
+            window.removeEventListener('blur', onDragCancel);
+            document.removeEventListener('visibilitychange', onDragCancel);
+            if (!d.ghost) return;
+            d.ghost.remove();
+            d.over?.classList.remove('drop-target');
+            d.el.classList.remove('drag-source');
+            // Ignore a synthetic click from this gesture, never the next deliberate tap.
+            const clear = () => {
+                document.removeEventListener('click', swallow, true);
+                document.removeEventListener('pointerdown', clear, true);
+            };
+            const swallow = e => { clear(); e.stopPropagation(); e.preventDefault(); };
+            document.addEventListener('click', swallow, true);
+            document.addEventListener('pointerdown', clear, true);
+            setTimeout(clear, 350);
+            if (commit && d.over) swapSlots(d.loc, d.over.dataset.loc);
         }
 
         document.addEventListener('pointerdown', onDragStart);
-        // Once a name is picked up, the finger moves the name, not the page. Only a
-        // non-passive touchmove listener can stop the scroll.
-        document.addEventListener('touchmove', e => { if (drag && drag.armed) e.preventDefault(); }, { passive: false });
+        // Allow a normal swipe until pickup. Keep this blocking listener local to the board.
+        document.getElementById('game-screen').addEventListener('touchmove', e => {
+            if (drag?.ghost && e.cancelable) e.preventDefault();
+        }, { passive: false });
         // A press and hold would otherwise open the phone's own menu over the name.
         document.addEventListener('contextmenu', e => { if (editMode && e.target.closest('[data-loc]')) e.preventDefault(); });
 
